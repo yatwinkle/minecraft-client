@@ -1,6 +1,7 @@
 package yatwinkle.client.service.command;
 
-import yatwinkle.client.feature.command.ToggleCommand;
+import yatwinkle.client.feature.command.Command;
+import yatwinkle.client.feature.command.impl.ToggleCommand;
 import yatwinkle.client.feature.event.network.ChatEvent;
 import yatwinkle.client.helper.MinecraftLogger;
 import yatwinkle.client.service.event.AtomicBus;

@@ -12,10 +12,11 @@ import com.google.gson.JsonParser;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
+import yatwinkle.client.helper.MinecraftInstances;
 
-public final class ResourceProvider {
+public final class ResourceProvider implements MinecraftInstances {
 
-	private static final ResourceManager RESOURCE_MANAGER = MinecraftClient.getInstance().getResourceManager();
+	private static final ResourceManager RESOURCE_MANAGER = client.getResourceManager();
 	private static final Gson GSON = new Gson();
 	
 	public static Identifier getShaderIdentifier(String name) {

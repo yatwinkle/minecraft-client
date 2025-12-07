@@ -8,6 +8,7 @@ import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
+import yatwinkle.client.helper.MinecraftInstances;
 import yatwinkle.client.service.render.msdf.FontData.AtlasData;
 import yatwinkle.client.service.render.msdf.FontData.GlyphData;
 import yatwinkle.client.service.render.msdf.FontData.MetricsData;
@@ -17,7 +18,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.util.Identifier;
 
-public final class MsdfFont {
+public final class MsdfFont implements MinecraftInstances {
 
 	private final String name;
 	private final AbstractTexture texture;
@@ -120,7 +121,7 @@ public final class MsdfFont {
 		
 		public MsdfFont build() {
 			FontData data = ResourceProvider.fromJsonToInstance(this.dataIdentifer, FontData.class);
-			AbstractTexture texture = MinecraftClient.getInstance().getTextureManager().getTexture(this.atlasIdentifier);
+			AbstractTexture texture = client.getTextureManager().getTexture(this.atlasIdentifier);
 			
 			if (data == null) {
 				throw new RuntimeException("Failed to read font data file: " + this.dataIdentifer.toString() + 

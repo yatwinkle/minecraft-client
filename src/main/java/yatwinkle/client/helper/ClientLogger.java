@@ -9,13 +9,9 @@ public interface ClientLogger {
 
     Logger LOGGER = LoggerFactory.getLogger(LOGGER_NAME);
 
-    default void info(String message) { LOGGER.info(message); }
-
     default void warn(String message) { LOGGER.warn(message); }
 
     default void error(String message) { LOGGER.error(message); }
 
     default void error(String message, Throwable t) { LOGGER.error(message, t); }
-
-    default void debug(String message) { LOGGER.debug(message); }
 }

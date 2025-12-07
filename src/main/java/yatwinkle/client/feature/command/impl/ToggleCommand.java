@@ -1,9 +1,9 @@
-package yatwinkle.client.feature.command;
+package yatwinkle.client.feature.command.impl;
 
 import net.minecraft.util.Formatting;
-import yatwinkle.client.service.command.Command;
+import yatwinkle.client.feature.command.Command;
 import yatwinkle.client.service.command.CommandException;
-import yatwinkle.client.service.module.Module;
+import yatwinkle.client.feature.module.Module;
 import yatwinkle.client.service.module.Modules;
 
 import java.util.List;

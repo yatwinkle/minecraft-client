@@ -1,4 +1,4 @@
-package yatwinkle.client.service.command;
+package yatwinkle.client.feature.command;
 
 import yatwinkle.client.helper.MinecraftLogger;
 

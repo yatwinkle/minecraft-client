@@ -7,9 +7,10 @@ import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.render.*;
+import yatwinkle.client.helper.MinecraftInstances;
 import yatwinkle.client.service.render.providers.ResourceProvider;
 
-public class BlurRenderer {
+public class BlurRenderer implements MinecraftInstances {
     private static final ShaderProgramKey BLUR_UP = new ShaderProgramKey(
             ResourceProvider.getShaderIdentifier("blur_up"),
             VertexFormats.POSITION,
@@ -92,7 +93,7 @@ public class BlurRenderer {
         int iterations = strength.leftInt();
         float offset = (float) strength.rightDouble();
 
-        renderToFbo(fbos[0], MinecraftClient.getInstance().getFramebuffer().getColorAttachment(), BLUR_DOWN, offset);
+        renderToFbo(fbos[0], client.getFramebuffer().getColorAttachment(), BLUR_DOWN, offset);
 
         for (int i = 0; i < iterations; i++) {
             renderToFbo(fbos[i + 1], fbos[i].texture, BLUR_DOWN, offset);

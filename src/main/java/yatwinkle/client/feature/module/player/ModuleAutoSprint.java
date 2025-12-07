@@ -5,7 +5,7 @@ import yatwinkle.client.feature.event.network.EventPlayerTick;
 import yatwinkle.client.helper.MinecraftInstances;
 import yatwinkle.client.service.event.Listener;
 import yatwinkle.client.service.module.Category;
-import yatwinkle.client.service.module.Module;
+import yatwinkle.client.feature.module.Module;
 import yatwinkle.injection.mixin.accessor.ClientPlayerEntityAccessor;
 
 public class ModuleAutoSprint extends Module implements MinecraftInstances {

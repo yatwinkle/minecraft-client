@@ -2,12 +2,13 @@ package yatwinkle.client.service.render.util;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.minecraft.client.MinecraftClient;
+import yatwinkle.client.helper.MinecraftInstances;
 
 import java.nio.ByteBuffer;
 
 import static org.lwjgl.opengl.GL32C.*;
 
-public class Framebuffer {
+public class Framebuffer implements MinecraftInstances {
     private int id;
     public int texture;
     public double sizeMulti = 1;
@@ -40,8 +41,8 @@ public class Framebuffer {
         GlStateManager._texParameter(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         GlStateManager._texParameter(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-        width = (int) (MinecraftClient.getInstance().getWindow().getFramebufferWidth() * sizeMulti);
-        height = (int) (MinecraftClient.getInstance().getWindow().getFramebufferHeight() * sizeMulti);
+        width = (int) (client.getWindow().getFramebufferWidth() * sizeMulti);
+        height = (int) (client.getWindow().getFramebufferHeight() * sizeMulti);
 
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, (ByteBuffer) null);
         GlStateManager._glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
@@ -58,7 +59,7 @@ public class Framebuffer {
     }
 
     public void unbind() {
-        MinecraftClient.getInstance().getFramebuffer().beginWrite(false);
+        client.getFramebuffer().beginWrite(false);
     }
 
     public void resize() {

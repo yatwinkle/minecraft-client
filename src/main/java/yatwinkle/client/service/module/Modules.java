@@ -1,6 +1,7 @@
 package yatwinkle.client.service.module;
 
 import yatwinkle.client.feature.event.client.EventKeyboardKey;
+import yatwinkle.client.feature.module.Module;
 import yatwinkle.client.feature.module.player.*;
 import yatwinkle.client.service.event.AtomicBus;
 import yatwinkle.client.service.event.Listener;
@@ -17,14 +18,24 @@ public class Modules {
     private static volatile Modules instance;
 
     private final Map<String, Module> modulesById = new ConcurrentHashMap<>();
-    private final Map<Class<? extends Module>, Module> modulesByClass = new ConcurrentHashMap<>();
+    private final Map<Class<? extends Module>, yatwinkle.client.feature.module.Module> modulesByClass = new ConcurrentHashMap<>();
     private final Map<Integer, List<Module>> modulesByKey = new ConcurrentHashMap<>();
 
     private volatile Collection<Module> cachedModulesView;
 
     private Modules() {
         register(new ModuleAutoSprint());
-        setupInputHandling();
+
+        AtomicBus.BUS.subscribe(new Listener<>(EventKeyboardKey.class, event -> {
+            if (event.action() != 1 || event.key() == 0) return;
+
+            List<Module> modules = modulesByKey.get(event.key());
+            if (modules != null) {
+                for (Module module : modules) {
+                    module.toggle();
+                }
+            }
+        }));
     }
 
     public static void init() {
@@ -42,20 +53,8 @@ public class Modules {
         if (local == null) {
             throw new IllegalStateException("Modules not initialized!");
         }
+
         return local;
-    }
-
-    private void setupInputHandling() {
-        AtomicBus.BUS.subscribe(new Listener<>(EventKeyboardKey.class, event -> {
-            if (event.action() != 1 || event.key() == 0) return;
-
-            List<Module> modules = modulesByKey.get(event.key());
-            if (modules != null) {
-                for (Module module : modules) {
-                    module.toggle();
-                }
-            }
-        }));
     }
 
     private <T extends Module> void register(T module) {

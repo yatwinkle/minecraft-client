@@ -1,10 +1,11 @@
-package yatwinkle.client.service.module;
+package yatwinkle.client.feature.module;
 
 import yatwinkle.client.helper.MinecraftLogger;
 import yatwinkle.client.service.config.ConfigManager;
 import yatwinkle.client.service.event.AtomicBus;
 import yatwinkle.client.service.event.Event;
 import yatwinkle.client.service.event.Listener;
+import yatwinkle.client.service.module.Category;
 import yatwinkle.client.service.setting.AbstractOption;
 import yatwinkle.client.service.setting.impl.*;
 
@@ -52,7 +53,7 @@ public abstract class Module implements MinecraftLogger {
         this.state = new AtomicBoolean(state);
     }
 
-    void setKeyChangeCallback(KeyChangeCallback callback) {
+    public void setKeyChangeCallback(KeyChangeCallback callback) {
         this.keyChangeCallback = callback;
     }
 
