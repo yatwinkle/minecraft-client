@@ -1,10 +1,10 @@
 package yatwinkle.client.feature.command.impl;
 
 import net.minecraft.util.Formatting;
+import yatwinkle.ClientMain;
 import yatwinkle.client.feature.command.Command;
 import yatwinkle.client.service.command.CommandException;
 import yatwinkle.client.feature.module.Module;
-import yatwinkle.client.service.module.Modules;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -22,7 +22,7 @@ public class ToggleCommand extends Command {
         }
 
         String moduleName = args[0];
-        Module module = Modules.get().getAll().stream()
+        Module module = ClientMain.get().modules().getAll().stream()
                 .filter(m -> m.getId().equalsIgnoreCase(moduleName) || m.getDisplayName().equalsIgnoreCase(moduleName))
                 .findFirst()
                 .orElse(null);
@@ -44,7 +44,7 @@ public class ToggleCommand extends Command {
     public List<String> suggest(String[] args) {
         if (args.length == 1) {
             String partial = args[0].toLowerCase();
-            return Modules.get().getAll().stream()
+            return ClientMain.get().modules().getAll().stream()
                     .map(Module::getId)
                     .filter(id -> id.toLowerCase().startsWith(partial))
                     .collect(Collectors.toList());

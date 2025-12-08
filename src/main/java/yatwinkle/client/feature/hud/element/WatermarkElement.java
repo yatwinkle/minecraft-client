@@ -19,6 +19,7 @@ public class WatermarkElement extends HudElement {
     public void render(DrawContext context) {
         MatrixStack matrix = context.getMatrices();
 
-        DrawHelper.drawRect(matrix, getX(), getY(), getWidth(), getHeight(), 10, Color.white);
+        DrawHelper.drawBlur(matrix, getX(), getY(), getWidth(), getHeight(), 16);
+        DrawHelper.drawRect(matrix, getX() + 2, getY() + 2, getWidth() - 4, getHeight() - 4, 15, new Color(0, 0, 0, 51));
     }
 }

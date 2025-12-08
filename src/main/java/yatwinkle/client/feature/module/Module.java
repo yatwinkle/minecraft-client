@@ -1,7 +1,7 @@
 package yatwinkle.client.feature.module;
 
+import yatwinkle.ClientMain;
 import yatwinkle.client.helper.MinecraftLogger;
-import yatwinkle.client.service.config.ConfigManager;
 import yatwinkle.client.service.event.AtomicBus;
 import yatwinkle.client.service.event.Event;
 import yatwinkle.client.service.event.Listener;
@@ -101,7 +101,7 @@ public abstract class Module implements MinecraftLogger {
     public void setState(boolean enabled) {
         if (state.compareAndSet(!enabled, enabled)) {
             applyState(enabled);
-            ConfigManager.get().markDirty();
+            ClientMain.get().config().markDirty();
         }
     }
 
@@ -113,7 +113,7 @@ public abstract class Module implements MinecraftLogger {
         } while (!state.compareAndSet(prev, next));
 
         applyState(next);
-        ConfigManager.get().markDirty();
+        ClientMain.get().config().markDirty();
     }
 
     private void applyState(boolean enabled) {
@@ -138,7 +138,8 @@ public abstract class Module implements MinecraftLogger {
             if (keyChangeCallback != null) {
                 keyChangeCallback.onKeyChange(this, oldKey, newKey);
             }
-            ConfigManager.get().markDirty();
+
+            ClientMain.get().config().markDirty();
         }
     }
 

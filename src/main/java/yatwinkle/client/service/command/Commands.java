@@ -10,27 +10,19 @@ import yatwinkle.client.service.event.Listener;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public final class CommandManager implements MinecraftLogger {
+public final class Commands implements MinecraftLogger {
 
     public static final String PREFIX = ".";
-    private static CommandManager instance;
 
     private final Map<String, Command> commandMap = new HashMap<>();
     private final List<Command> commands = new ArrayList<>();
 
-    private CommandManager() {
+    public Commands() {
+        registerDefaults();
+    }
+
+    public void init() {
         AtomicBus.BUS.subscribe(new Listener<>(ChatEvent.class, this::onChatSend));
-    }
-
-    public static void init() {
-        if (instance == null) {
-            instance = new CommandManager();
-            instance.registerDefaults();
-        }
-    }
-
-    public static CommandManager get() {
-        return instance;
     }
 
     private void registerDefaults() {
@@ -67,8 +59,8 @@ public final class CommandManager implements MinecraftLogger {
 
         try {
             command.execute(args);
-        } catch (CommandException e) {
-            error(e.getMessage());
+        } catch (CommandException exception) {
+            error(exception.getMessage());
         }
     }
 

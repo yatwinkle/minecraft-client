@@ -1,11 +1,10 @@
 package yatwinkle.client.service.config;
 
-import com.typesafe.config.Config;
 import com.typesafe.config.ConfigFactory;
 import com.typesafe.config.ConfigRenderOptions;
 import net.fabricmc.loader.api.FabricLoader;
 import yatwinkle.client.helper.ClientLogger;
-import yatwinkle.client.service.hud.HudManager;
+import yatwinkle.client.service.hud.Hud;
 import yatwinkle.client.service.module.Modules;
 
 import java.io.IOException;
@@ -32,15 +31,14 @@ public final class ConfigManager implements ClientLogger, AutoCloseable {
             .setFormatted(true)
             .setJson(false);
 
-    private static ConfigManager instance;
-
     private final Path configDir;
     private final ExecutorService ioExecutor;
     private final AtomicBoolean dirty = new AtomicBoolean(false);
     private final ConfigSerializer serializer;
 
-    private ConfigManager(Modules modules, HudManager hudManager) {
-        this.serializer = new ConfigSerializer(modules, hudManager);
+    public ConfigManager(Modules modules, Hud hud) {
+        this.serializer = new ConfigSerializer(modules, hud);
+
         this.configDir = FabricLoader.getInstance().getConfigDir().resolve("yatwinkle");
 
         try {
@@ -54,27 +52,10 @@ public final class ConfigManager implements ClientLogger, AutoCloseable {
             thread.setDaemon(true);
             return thread;
         });
+    }
 
+    public void init() {
         loadConfig(DEFAULT_CONFIG);
-    }
-
-    public static void init(Modules modules, HudManager hudManager) {
-        if (instance == null) {
-            instance = new ConfigManager(modules, hudManager);
-        } else {
-            ConfigManager.getIfInit().warn("ConfigManager already initialized!");
-        }
-    }
-
-    public static ConfigManager get() {
-        if (instance == null) {
-            throw new IllegalStateException("ConfigManager not initialized!");
-        }
-        return instance;
-    }
-
-    public static ConfigManager getIfInit() {
-        return instance;
     }
 
     public void saveDefaultConfig() {
@@ -97,7 +78,7 @@ public final class ConfigManager implements ClientLogger, AutoCloseable {
         }
 
         try {
-            Config loadedConfig = ConfigFactory.parseFile(path.toFile());
+            com.typesafe.config.Config loadedConfig = ConfigFactory.parseFile(path.toFile());
             serializer.deserialize(loadedConfig);
             dirty.set(false);
         } catch (Exception e) {
@@ -111,7 +92,7 @@ public final class ConfigManager implements ClientLogger, AutoCloseable {
             return;
         }
 
-        Config snapshot = serializer.serialize();
+        com.typesafe.config.Config snapshot = serializer.serialize();
 
         CompletableFuture.runAsync(() -> writeConfigToFile(name, snapshot), ioExecutor)
                 .exceptionally(ex -> {
@@ -166,7 +147,7 @@ public final class ConfigManager implements ClientLogger, AutoCloseable {
         return name != null && VALID_CONFIG_NAME.matcher(name).matches();
     }
 
-    private void writeConfigToFile(String name, Config config) {
+    private void writeConfigToFile(String name, com.typesafe.config.Config config) {
         try {
             String rendered = config.root().render(RENDER_OPTIONS);
             Path targetPath = getPath(name);

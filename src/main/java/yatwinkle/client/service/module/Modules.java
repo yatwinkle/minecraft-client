@@ -15,17 +15,17 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Modules {
 
-    private static volatile Modules instance;
-
     private final Map<String, Module> modulesById = new ConcurrentHashMap<>();
     private final Map<Class<? extends Module>, yatwinkle.client.feature.module.Module> modulesByClass = new ConcurrentHashMap<>();
     private final Map<Integer, List<Module>> modulesByKey = new ConcurrentHashMap<>();
 
     private volatile Collection<Module> cachedModulesView;
 
-    private Modules() {
+    public Modules() {
         register(new ModuleAutoSprint());
+    }
 
+    public void init() {
         AtomicBus.BUS.subscribe(new Listener<>(EventKeyboardKey.class, event -> {
             if (event.action() != 1 || event.key() == 0) return;
 
@@ -38,32 +38,12 @@ public class Modules {
         }));
     }
 
-    public static void init() {
-        if (instance == null) {
-            synchronized (Modules.class) {
-                if (instance == null) {
-                    instance = new Modules();
-                }
-            }
-        }
-    }
-
-    public static Modules get() {
-        Modules local = instance;
-        if (local == null) {
-            throw new IllegalStateException("Modules not initialized!");
-        }
-
-        return local;
-    }
-
-    private <T extends Module> void register(T module) {
+    private void register(Module module) {
         if (modulesById.putIfAbsent(module.getId(), module) != null) {
             throw new IllegalArgumentException("Duplicate module id: " + module.getId());
         }
 
         modulesByClass.put(module.getClass(), module);
-
         int initialKey = module.getKey();
         if (initialKey != 0) {
             addToKeyMap(module, initialKey);

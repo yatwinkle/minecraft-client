@@ -4,6 +4,7 @@ import org.lwjgl.glfw.GLFW;
 import yatwinkle.client.feature.event.client.EventKeyboardKey;
 import yatwinkle.client.feature.event.hud.EventInGameHud;
 import yatwinkle.client.feature.hud.HudElement;
+import yatwinkle.client.feature.hud.element.IslandElement;
 import yatwinkle.client.feature.hud.element.WatermarkElement;
 import yatwinkle.client.helper.MinecraftInstances;
 import yatwinkle.client.helper.render.VirtualResolution;
@@ -13,29 +14,22 @@ import yatwinkle.client.service.event.Listener;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class HudManager implements MinecraftInstances {
-    private static HudManager instance;
+public class Hud implements MinecraftInstances {
+
     private final List<HudElement> elements = new CopyOnWriteArrayList<>();
 
-    private HudManager() {
-        AtomicBus.BUS.subscribe(new Listener<>(EventInGameHud.class, this::onRender));
-        AtomicBus.BUS.subscribe(new Listener<>(EventKeyboardKey.class, this::onKey));
+    public Hud() {
         registerElements();
     }
 
-    public static void init() {
-        if (instance == null) {
-            instance = new HudManager();
-        }
-    }
-
-    public static HudManager get() {
-        if (instance == null) throw new IllegalStateException("HudManager not initialized!");
-        return instance;
+    public void init() {
+        AtomicBus.BUS.subscribe(new Listener<>(EventInGameHud.class, this::onRender));
+        AtomicBus.BUS.subscribe(new Listener<>(EventKeyboardKey.class, this::onKey));
     }
 
     private void registerElements() {
         register(new WatermarkElement());
+        register(new IslandElement());
     }
 
     public void register(HudElement element) {

@@ -3,6 +3,7 @@ package yatwinkle.client.service.hud;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import yatwinkle.ClientMain;
 import yatwinkle.client.feature.hud.HudElement;
 import yatwinkle.client.helper.render.VirtualResolution;
 
@@ -26,7 +27,7 @@ public class HudEditorScreen extends Screen {
             this.virtualMouseX = vmX;
             this.virtualMouseY = vmY;
 
-            HudManager.get().getElements().forEach(element -> element.renderDummy(context));
+            ClientMain.get().hud().getElements().forEach(element -> element.renderDummy(context));
             snapHandler.renderGuides(context, vw, vh);
         });
         super.render(context, mouseX, mouseY, delta);
@@ -35,7 +36,7 @@ public class HudEditorScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         updateVirtualMouse(mouseX, mouseY);
-        List<HudElement> elements = HudManager.get().getElements();
+        List<HudElement> elements = ClientMain.get().hud().getElements();
 
         for (int i = elements.size() - 1; i >= 0; i--) {
             if (elements.get(i).mouseClicked(virtualMouseX, virtualMouseY, button)) {
@@ -49,7 +50,7 @@ public class HudEditorScreen extends Screen {
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         updateVirtualMouse(mouseX, mouseY);
         snapHandler.reset();
-        HudManager.get().getElements().forEach(HudElement::mouseReleased);
+        ClientMain.get().hud().getElements().forEach(HudElement::mouseReleased);
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
@@ -57,10 +58,10 @@ public class HudEditorScreen extends Screen {
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         updateVirtualMouse(mouseX, mouseY);
 
-        for (HudElement element : HudManager.get().getElements()) {
+        for (HudElement element : ClientMain.get().hud().getElements()) {
             element.mouseDragged(virtualMouseX, virtualMouseY);
             if (element.isDragging()) {
-                snapHandler.processSnapping(element, HudManager.get().getElements(),
+                snapHandler.processSnapping(element, ClientMain.get().hud().getElements(),
                         currentVirtualWidth, currentVirtualHeight);
             }
         }

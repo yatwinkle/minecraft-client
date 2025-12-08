@@ -4,7 +4,7 @@ import com.typesafe.config.*;
 import yatwinkle.client.feature.hud.HudElement;
 import yatwinkle.client.feature.module.Module;
 import yatwinkle.client.helper.ClientLogger;
-import yatwinkle.client.service.hud.HudManager;
+import yatwinkle.client.service.hud.Hud;
 import yatwinkle.client.service.module.Modules;
 import yatwinkle.client.service.setting.AbstractOption;
 import yatwinkle.client.service.setting.impl.*;
@@ -13,7 +13,7 @@ import java.awt.*;
 import java.util.*;
 import java.util.List;
 
-public record ConfigSerializer(Modules modules, HudManager hudManager) implements ClientLogger {
+public record ConfigSerializer(Modules modules, Hud hud) implements ClientLogger {
 
     private static final String SETTINGS_KEY = "settings";
     private static final String ENABLED_KEY = "enabled";
@@ -37,7 +37,7 @@ public record ConfigSerializer(Modules modules, HudManager hudManager) implement
         rootMap.put(MODULES_BLOCK, modulesMap);
 
         Map<String, Object> hudMap = new LinkedHashMap<>();
-        for (HudElement element : hudManager.getElements()) {
+        for (HudElement element : hud.getElements()) {
             try {
                 Map<String, Object> elementData = new LinkedHashMap<>();
                 elementData.put(X_KEY, element.getX());
@@ -103,7 +103,7 @@ public record ConfigSerializer(Modules modules, HudManager hudManager) implement
 
         if (config.hasPath(HUD_BLOCK)) {
             Config hudConfig = config.getConfig(HUD_BLOCK);
-            for (HudElement element : hudManager.getElements()) {
+            for (HudElement element : hud.getElements()) {
                 try {
                     String name = element.getName();
                     if (hudConfig.hasPath(name)) {
@@ -118,11 +118,11 @@ public record ConfigSerializer(Modules modules, HudManager hudManager) implement
         }
     }
 
-    private void applyModuleConfig(Module module, Config mc) {
-        if (mc.hasPath(ENABLED_KEY)) module.setState(mc.getBoolean(ENABLED_KEY));
-        if (mc.hasPath(KEYBIND_KEY)) module.setKey(mc.getInt(KEYBIND_KEY));
-        if (mc.hasPath(SETTINGS_KEY)) {
-            Config settings = mc.getConfig(SETTINGS_KEY);
+    private void applyModuleConfig(Module module, Config config) {
+        if (config.hasPath(ENABLED_KEY)) module.setState(config.getBoolean(ENABLED_KEY));
+        if (config.hasPath(KEYBIND_KEY)) module.setKey(config.getInt(KEYBIND_KEY));
+        if (config.hasPath(SETTINGS_KEY)) {
+            Config settings = config.getConfig(SETTINGS_KEY);
             for (AbstractOption<?> opt : module.getSettings()) {
                 if (settings.hasPath(opt.getId())) {
                     deserializeOption(opt, settings, opt.getId());
