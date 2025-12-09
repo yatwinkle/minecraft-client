@@ -19,6 +19,13 @@ public abstract class Command implements MinecraftLogger {
         this.aliases = aliases;
     }
 
+    public Command(String name, String description, String syntax) {
+        this.name = name;
+        this.description = description;
+        this.syntax = syntax;
+        this.aliases = new String[0];
+    }
+
     public abstract void execute(String[] args);
 
     public List<String> suggest(String[] args) {

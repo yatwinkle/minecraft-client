@@ -1,6 +1,8 @@
 package yatwinkle.client.service.command;
 
 import yatwinkle.client.feature.command.Command;
+import yatwinkle.client.feature.command.impl.PanicCommand;
+import yatwinkle.client.feature.command.impl.PrefixCommand;
 import yatwinkle.client.feature.command.impl.ToggleCommand;
 import yatwinkle.client.feature.event.network.ChatEvent;
 import yatwinkle.client.helper.MinecraftLogger;
@@ -12,7 +14,7 @@ import java.util.stream.Collectors;
 
 public final class Commands implements MinecraftLogger {
 
-    public static final String PREFIX = ".";
+    public static String PREFIX = ".";
 
     private final Map<String, Command> commandMap = new HashMap<>();
     private final List<Command> commands = new ArrayList<>();
@@ -27,6 +29,8 @@ public final class Commands implements MinecraftLogger {
 
     private void registerDefaults() {
         register(new ToggleCommand());
+        register(new PanicCommand());
+        register(new PrefixCommand());
     }
 
     public void register(Command command) {
