@@ -1,13 +1,13 @@
 package yatwinkle.injection.wrapper.network;
 
 import yatwinkle.client.feature.event.network.ChatEvent;
-import yatwinkle.client.service.event.AtomicBus;
+import yatwinkle.client.service.event.EventBus;
 
 public class ClientPlayNetworkHandlerWrapper {
 
     public static boolean onSendChatMessage(String message) {
         ChatEvent event = new ChatEvent(message);
-        AtomicBus.BUS.post(event);
+        EventBus.BUS.post(event);
         return event.isCancelled();
     }
 }

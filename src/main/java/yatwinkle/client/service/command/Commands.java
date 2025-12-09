@@ -6,7 +6,7 @@ import yatwinkle.client.feature.command.impl.PrefixCommand;
 import yatwinkle.client.feature.command.impl.ToggleCommand;
 import yatwinkle.client.feature.event.network.ChatEvent;
 import yatwinkle.client.helper.IMinecraftLogger;
-import yatwinkle.client.service.event.AtomicBus;
+import yatwinkle.client.service.event.EventBus;
 import yatwinkle.client.service.event.Listener;
 
 import java.util.*;
@@ -24,7 +24,7 @@ public final class Commands implements IMinecraftLogger {
     }
 
     public void init() {
-        AtomicBus.BUS.subscribe(new Listener<>(ChatEvent.class, this::onChatSend));
+        EventBus.BUS.subscribe(new Listener<>(ChatEvent.class, this::onChatSend));
     }
 
     private void registerDefaults() {

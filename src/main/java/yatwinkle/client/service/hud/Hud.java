@@ -10,7 +10,7 @@ import yatwinkle.client.feature.hud.element.IslandElement;
 import yatwinkle.client.feature.hud.element.WatermarkElement;
 import yatwinkle.client.helper.IMinecraft;
 import yatwinkle.client.helper.render.VirtualResolution;
-import yatwinkle.client.service.event.AtomicBus;
+import yatwinkle.client.service.event.EventBus;
 import yatwinkle.client.service.event.Listener;
 
 import java.util.ArrayList;
@@ -26,8 +26,8 @@ public class Hud implements IMinecraft {
     }
 
     public void init() {
-        AtomicBus.BUS.subscribe(new Listener<>(EventInGameHud.class, this::onRender));
-        AtomicBus.BUS.subscribe(new Listener<>(EventKeyboardKey.class, this::onKey));
+        EventBus.BUS.subscribe(new Listener<>(EventInGameHud.class, this::onRender));
+        EventBus.BUS.subscribe(new Listener<>(EventKeyboardKey.class, this::onKey));
     }
 
     private void registerElements() {

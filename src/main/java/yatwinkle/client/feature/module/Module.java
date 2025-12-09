@@ -2,7 +2,7 @@ package yatwinkle.client.feature.module;
 
 import yatwinkle.ClientMain;
 import yatwinkle.client.helper.IMinecraftLogger;
-import yatwinkle.client.service.event.AtomicBus;
+import yatwinkle.client.service.event.EventBus;
 import yatwinkle.client.service.event.Event;
 import yatwinkle.client.service.event.Listener;
 import yatwinkle.client.service.module.Category;
@@ -61,7 +61,7 @@ public abstract class Module implements IMinecraftLogger {
         if (listenerSet.add(listener)) {
             listeners.add(listener);
             if (state.get()) {
-                AtomicBus.BUS.subscribe(listener);
+                EventBus.BUS.subscribe(listener);
             }
         }
         return listener;
@@ -114,10 +114,10 @@ public abstract class Module implements IMinecraftLogger {
 
     private void applyState(boolean enabled) {
         if (enabled) {
-            listeners.forEach(AtomicBus.BUS::subscribe);
+            listeners.forEach(EventBus.BUS::subscribe);
             onEnable();
         } else {
-            listeners.forEach(AtomicBus.BUS::unsubscribe);
+            listeners.forEach(EventBus.BUS::unsubscribe);
             onDisable();
         }
     }

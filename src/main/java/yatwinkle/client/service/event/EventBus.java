@@ -2,14 +2,14 @@ package yatwinkle.client.service.event;
 
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
-public class AtomicBus {
+public class EventBus {
 
-    public static final AtomicBus BUS = new AtomicBus();
+    public static final EventBus BUS = new EventBus();
 
-    private final Map<Class<?>, Listener<?>[]> registry = new ConcurrentHashMap<>();
+    private final Map<Class<? extends Event>, Listener<?>[]> registry = new HashMap<>();
 
     private static final Comparator<Listener<?>> PRIORITY_SORTER =
             Comparator.comparingInt(Listener::getPriority);
@@ -17,23 +17,19 @@ public class AtomicBus {
     @SuppressWarnings("unchecked")
     public void post(Event event) {
         Listener<?>[] listeners = registry.get(event.getClass());
-
         if (listeners == null || listeners.length == 0) return;
 
         boolean isCancellable = event instanceof Cancellable;
-
         for (Listener<?> listener : listeners) {
             ((Listener<Event>) listener).accept(event);
-
             if (isCancellable && ((Cancellable) event).isCancelled()) {
                 break;
             }
         }
     }
 
-    public synchronized void subscribe(Listener<?> listener) {
-        Class<?> type = listener.getTargetEvent();
-
+    public void subscribe(Listener<?> listener) {
+        Class<? extends Event> type = listener.getTargetEvent();
         Listener<?>[] current = registry.get(type);
         Listener<?>[] updated;
 
@@ -48,8 +44,8 @@ public class AtomicBus {
         registry.put(type, updated);
     }
 
-    public synchronized void unsubscribe(Listener<?> listener) {
-        Class<?> type = listener.getTargetEvent();
+    public void unsubscribe(Listener<?> listener) {
+        Class<? extends Event> type = listener.getTargetEvent();
         Listener<?>[] current = registry.get(type);
 
         if (current != null) {
@@ -70,7 +66,6 @@ public class AtomicBus {
                 Listener<?>[] updated = new Listener<?>[current.length - 1];
                 System.arraycopy(current, 0, updated, 0, index);
                 System.arraycopy(current, index + 1, updated, index, current.length - index - 1);
-
                 registry.put(type, updated);
             }
         }
