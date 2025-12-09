@@ -5,6 +5,8 @@ import com.typesafe.config.ConfigFactory;
 import com.typesafe.config.ConfigRenderOptions;
 import net.fabricmc.loader.api.FabricLoader;
 import yatwinkle.client.helper.ClientLogger;
+import yatwinkle.client.service.hud.Hud;
+import yatwinkle.client.service.module.Modules;
 
 import java.io.IOException;
 import java.nio.file.*;
@@ -30,11 +32,14 @@ public final class Configurable implements ClientLogger, AutoCloseable {
     private final ExecutorService ioExecutor;
     private final AtomicBoolean dirty = new AtomicBoolean(false);
 
-    private final List<IConfigurable> configurables = new CopyOnWriteArrayList<>();
+    private final Modules modules;
+    private final Hud hud;
 
-    public Configurable() {
+    public Configurable(Modules modules, Hud hud) {
+        this.modules = modules;
+        this.hud = hud;
+
         this.configDir = FabricLoader.getInstance().getConfigDir().resolve("yatwinkle");
-
         try {
             Files.createDirectories(configDir);
         } catch (IOException e) {
@@ -46,10 +51,6 @@ public final class Configurable implements ClientLogger, AutoCloseable {
             thread.setDaemon(true);
             return thread;
         });
-    }
-
-    public void register(IConfigurable IConfigurable) {
-        this.configurables.add(IConfigurable);
     }
 
     public void init() {
@@ -73,14 +74,19 @@ public final class Configurable implements ClientLogger, AutoCloseable {
         try {
             Config loadedConfig = ConfigFactory.parseFile(path.toFile());
 
-            for (IConfigurable IConfigurable : configurables) {
-                String section = IConfigurable.getName();
-                if (loadedConfig.hasPath(section)) {
-                    try {
-                        IConfigurable.load(loadedConfig.getConfig(section));
-                    } catch (Exception e) {
-                        error("Failed to load section: " + section, e);
-                    }
+            if (loadedConfig.hasPath("modules")) {
+                try {
+                    modules.load(loadedConfig.getConfig("modules"));
+                } catch (Exception e) {
+                    error("Failed to load modules config", e);
+                }
+            }
+
+            if (loadedConfig.hasPath("hud")) {
+                try {
+                    hud.load(loadedConfig.getConfig("hud"));
+                } catch (Exception e) {
+                    error("Failed to load hud config", e);
                 }
             }
 
@@ -99,15 +105,22 @@ public final class Configurable implements ClientLogger, AutoCloseable {
 
         Map<String, Object> rootMap = new LinkedHashMap<>();
 
-        for (IConfigurable IConfigurable : configurables) {
-            try {
-                Object data = IConfigurable.save();
-                if (data != null) {
-                    rootMap.put(IConfigurable.getName(), data);
-                }
-            } catch (Exception e) {
-                error("Failed to save section: " + IConfigurable.getName(), e);
+        try {
+            Object modulesData = modules.save();
+            if (modulesData != null) {
+                rootMap.put("modules", modulesData);
             }
+        } catch (Exception e) {
+            error("Failed to save modules", e);
+        }
+
+        try {
+            Object hudData = hud.save();
+            if (hudData != null) {
+                rootMap.put("hud", hudData);
+            }
+        } catch (Exception e) {
+            error("Failed to save hud", e);
         }
 
         Config snapshot = ConfigFactory.parseMap(rootMap);

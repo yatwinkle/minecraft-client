@@ -4,7 +4,6 @@ import com.typesafe.config.Config;
 import yatwinkle.client.feature.event.client.EventKeyboardKey;
 import yatwinkle.client.feature.module.Module;
 import yatwinkle.client.feature.module.player.*;
-import yatwinkle.client.service.config.IConfigurable;
 import yatwinkle.client.service.event.AtomicBus;
 import yatwinkle.client.service.event.Listener;
 import yatwinkle.client.service.option.AbstractOption;
@@ -13,7 +12,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class Modules implements IConfigurable {
+public class Modules {
 
     private final Map<String, Module> modulesById = new ConcurrentHashMap<>();
     private final Map<Class<? extends Module>, yatwinkle.client.feature.module.Module> modulesByClass = new ConcurrentHashMap<>();
@@ -91,10 +90,6 @@ public class Modules implements IConfigurable {
         return view;
     }
 
-    @Override
-    public String getName() { return "modules"; }
-
-    @Override
     public Object save() {
         Map<String, Object> map = new LinkedHashMap<>();
         for (Module module : getAll()) {
@@ -113,7 +108,6 @@ public class Modules implements IConfigurable {
         return map;
     }
 
-    @Override
     public void load(Config config) {
         for (Module module : getAll()) {
             if (!config.hasPath(module.getId())) continue;

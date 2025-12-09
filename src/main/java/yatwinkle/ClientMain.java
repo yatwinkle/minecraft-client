@@ -22,13 +22,11 @@ public class ClientMain implements ClientModInitializer {
         this.modules = new Modules();
         this.hud = new Hud();
         this.commands = new Commands();
-        this.configurable = new Configurable();
+        this.configurable = new Configurable(this.modules, this.hud);
 
         this.modules.init();
         this.hud.init();
         this.commands.init();
-        this.configurable.register(this.modules);
-        this.configurable.register(this.hud);
         this.configurable.init();
     }
 

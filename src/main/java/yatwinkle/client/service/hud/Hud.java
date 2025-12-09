@@ -9,7 +9,6 @@ import yatwinkle.client.feature.hud.element.IslandElement;
 import yatwinkle.client.feature.hud.element.WatermarkElement;
 import yatwinkle.client.helper.IMinecraft;
 import yatwinkle.client.helper.render.VirtualResolution;
-import yatwinkle.client.service.config.IConfigurable;
 import yatwinkle.client.service.event.AtomicBus;
 import yatwinkle.client.service.event.Listener;
 
@@ -18,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class Hud implements IMinecraft, IConfigurable {
+public class Hud implements IMinecraft {
 
     private final List<HudElement> elements = new CopyOnWriteArrayList<>();
 
@@ -77,10 +76,6 @@ public class Hud implements IMinecraft, IConfigurable {
         return elements;
     }
 
-    @Override
-    public String getName() { return "hud"; }
-
-    @Override
     public Object save() {
         Map<String, Object> hudMap = new LinkedHashMap<>();
 
@@ -95,7 +90,6 @@ public class Hud implements IMinecraft, IConfigurable {
         return hudMap;
     }
 
-    @Override
     public void load(Config config) {
         for (HudElement element : elements) {
             String name = element.getName();
