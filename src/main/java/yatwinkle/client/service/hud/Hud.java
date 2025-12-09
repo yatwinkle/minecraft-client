@@ -8,7 +8,6 @@ import yatwinkle.client.feature.event.hud.EventInGameHud;
 import yatwinkle.client.feature.hud.HudElement;
 import yatwinkle.client.feature.hud.element.IslandElement;
 import yatwinkle.client.helper.IMinecraft;
-import yatwinkle.client.helper.render.VirtualResolution;
 import yatwinkle.client.service.event.EventBus;
 import yatwinkle.client.service.event.Listener;
 
@@ -46,13 +45,11 @@ public class Hud implements IMinecraft {
             double mouseX = client.mouse.getX() / client.getWindow().getScaleFactor();
             double mouseY = client.mouse.getY() / client.getWindow().getScaleFactor();
 
-            VirtualResolution.applyVirtualResolution(inGameHud.context(), mouseX, mouseY, (vw, vh, vmX, vmY) -> {
-                for (HudElement element : elements) {
-                    if (element.shouldRender()) {
-                        element.render(inGameHud.context());
-                    }
+            for (HudElement element : elements) {
+                if (element.shouldRender()) {
+                    element.render(inGameHud.context());
                 }
-            });
+            }
         }
     }
 

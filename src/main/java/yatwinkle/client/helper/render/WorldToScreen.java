@@ -21,20 +21,19 @@ public class WorldToScreen implements IMinecraft {
     private static boolean isOnScreen(Vec3d screenPos) {
         if (screenPos == null) return false;
 
-        int width = client.getWindow().getScaledWidth();
-        int height = client.getWindow().getScaledHeight();
+        float width = VirtualResolution.getVirtualWidth();
+        float height = VirtualResolution.getVirtualHeight();
 
         return screenPos.x >= 0 && screenPos.x <= width &&
                 screenPos.y >= 0 && screenPos.y <= height;
     }
 
+
     @Nullable
     public static Vec3d projectCoordinates(Vec3d pos) {
         Camera camera = client.gameRenderer.getCamera();
         Vec3d camPos = camera.getPos();
-
         vec4.set((float) (pos.x - camPos.x), (float) (pos.y - camPos.y), (float) (pos.z - camPos.z), 1.0F);
-
         vec4.mul(viewProjMatrix);
 
         if (vec4.w <= 0.0F) return null;
@@ -44,15 +43,14 @@ public class WorldToScreen implements IMinecraft {
         float ndcY = vec4.y * invW;
 
         var window = client.getWindow();
-
         float screenX = (ndcX + 1.0F) * 0.5F * window.getWidth();
-
         float screenY = (1.0F - ndcY) * 0.5F * window.getHeight();
 
-        double scale = window.getScaleFactor();
+        float hudScale = VirtualResolution.hudScale();
 
-        return new Vec3d(screenX / scale, screenY / scale, vec4.z);
+        return new Vec3d(screenX / hudScale, screenY / hudScale, vec4.z);
     }
+
 
     @Nullable
     public static Vec3d projectVisibleCoordinates(Vec3d pos) {

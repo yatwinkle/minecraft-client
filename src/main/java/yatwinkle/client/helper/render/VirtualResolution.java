@@ -8,7 +8,8 @@ import org.joml.Matrix4f;
 import yatwinkle.client.helper.IMinecraft;
 
 public class VirtualResolution implements IMinecraft {
-    private static float hudScale = 1.0f;
+
+    private static final float hudScale = 1.0f;
 
     private static void withVirtualProjection(
             DrawContext context,
@@ -61,47 +62,6 @@ public class VirtualResolution implements IMinecraft {
         });
     }
 
-    public static float centerX(float objectWidth) {
-        return (getVirtualWidth() - objectWidth) / 2f;
-    }
-
-    public static float centerY(float objectHeight) {
-        return (getVirtualHeight() - objectHeight) / 2f;
-    }
-
-    public static int getRealWidth() {
-        return client.getWindow().getWidth();
-    }
-
-    public static int getRealHeight() {
-        return client.getWindow().getHeight();
-    }
-
-    public static float getVirtualWidth() {
-        return getRealWidth() / hudScale;
-    }
-
-    public static float getVirtualHeight() {
-        return getRealHeight() / hudScale;
-    }
-
-    public static double getVirtualMouse(double coords) {
-        if (client == null || client.getWindow() == null) return coords;
-
-        double realMX = coords * client.getWindow().getScaleFactor();
-        return realMX / hudScale;
-    }
-
-    @FunctionalInterface
-    public interface VirtualRunnable {
-        void run(float vw, float vh);
-    }
-
-    @FunctionalInterface
-    public interface VirtualMouseRunnable {
-        void run(float vw, float vh, double mx, double my);
-    }
-
     public static void drawItemInRealScale(DrawContext context, ItemStack stack, float virtualX, float virtualY) {
         if (stack.isEmpty()) return;
 
@@ -118,5 +78,28 @@ public class VirtualResolution implements IMinecraft {
         context.drawItem(stack, (int) realPixelX, (int) realPixelY);
 
         context.getMatrices().pop();
+    }
+
+    public static float hudScale() { return hudScale; }
+    public static int getRealWidth() { return client.getWindow().getWidth(); }
+    public static int getRealHeight() { return client.getWindow().getHeight(); }
+    public static float getVirtualWidth() { return getRealWidth() / hudScale; }
+    public static float getVirtualHeight() { return getRealHeight() / hudScale; }
+
+    public static double getVirtualMouse(double coordinate) {
+        if (client == null || client.getWindow() == null) return coordinate;
+
+        double realMX = coordinate * client.getWindow().getScaleFactor();
+        return realMX / hudScale;
+    }
+
+    @FunctionalInterface
+    public interface VirtualRunnable {
+        void run(float vw, float vh);
+    }
+
+    @FunctionalInterface
+    public interface VirtualMouseRunnable {
+        void run(float vw, float vh, double mx, double my);
     }
 }
