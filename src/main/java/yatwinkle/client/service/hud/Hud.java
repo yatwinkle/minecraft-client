@@ -24,7 +24,7 @@ public class Hud implements IMinecraft {
     }
 
     public void init() {
-        EventBus.BUS.subscribe(new Listener<>(EventInGameHud.class, this::onRender));
+        EventBus.BUS.subscribe(new Listener<>(EventInGameHud.class, 4, this::onRender));
         EventBus.BUS.subscribe(new Listener<>(EventKeyboardKey.class, this::onKey));
     }
 
@@ -37,14 +37,13 @@ public class Hud implements IMinecraft {
     }
 
     private void onRender(EventInGameHud inGameHud) {
+        if (inGameHud.phase() != EventInGameHud.Phase.POST) return;
+
         if (client.options.hudHidden || client.getDebugHud().shouldShowDebugHud()) {
             return;
         }
 
         if (!(client.currentScreen instanceof HudEditorScreen)) {
-            double mouseX = client.mouse.getX() / client.getWindow().getScaleFactor();
-            double mouseY = client.mouse.getY() / client.getWindow().getScaleFactor();
-
             for (HudElement element : elements) {
                 if (element.shouldRender()) {
                     element.render(inGameHud.context());

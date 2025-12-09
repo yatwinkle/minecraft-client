@@ -17,7 +17,9 @@ public class ModuleMarker extends Module {
     }
 
     @SuppressWarnings("unused")
-    private final Listener<EventInGameHud> onRender = listen(new Listener<>(EventInGameHud.class, event -> {
+    private final Listener<EventInGameHud> onRender = listen(new Listener<>(EventInGameHud.class, 3, event -> {
+        if (event.phase() != EventInGameHud.Phase.PRE) return;
+
         Vec3d worldPos = new Vec3d(9000000, 64, 9000);
 
         Vec3d screenPos = WorldToScreen.projectVisibleCoordinates(worldPos);

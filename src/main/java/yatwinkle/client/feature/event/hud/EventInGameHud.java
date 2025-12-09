@@ -6,5 +6,12 @@ import yatwinkle.client.service.event.Event;
 
 public record EventInGameHud(
         DrawContext context,
-        RenderTickCounter tickCounter
-) implements Event { }
+        RenderTickCounter tickCounter,
+        Phase phase
+) implements Event {
+
+    public enum Phase {
+        PRE,
+        POST
+    }
+}

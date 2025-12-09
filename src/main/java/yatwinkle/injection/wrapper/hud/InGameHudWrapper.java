@@ -8,9 +8,9 @@ import yatwinkle.client.service.event.EventBus;
 
 public class InGameHudWrapper {
 
-    public static void onRender(DrawContext context, RenderTickCounter tickCounter) {
+    public static void onRender(DrawContext context, RenderTickCounter tickCounter, EventInGameHud.Phase phase) {
         VirtualResolution.applyVirtualResolution(context, (vw, vh) -> {
-            EventInGameHud event = new EventInGameHud(context, tickCounter);
+            EventInGameHud event = new EventInGameHud(context, tickCounter, phase);
             EventBus.BUS.post(event);
         });
     }
