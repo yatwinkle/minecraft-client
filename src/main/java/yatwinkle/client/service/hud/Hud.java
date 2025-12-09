@@ -1,6 +1,7 @@
 package yatwinkle.client.service.hud;
 
 import com.typesafe.config.Config;
+import com.typesafe.config.ConfigException;
 import org.lwjgl.glfw.GLFW;
 import yatwinkle.client.feature.event.client.EventKeyboardKey;
 import yatwinkle.client.feature.event.hud.EventInGameHud;
@@ -12,14 +13,13 @@ import yatwinkle.client.helper.render.VirtualResolution;
 import yatwinkle.client.service.event.AtomicBus;
 import yatwinkle.client.service.event.Listener;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Hud implements IMinecraft {
-
-    private final List<HudElement> elements = new CopyOnWriteArrayList<>();
+    private final List<HudElement> elements = new ArrayList<>();
 
     public Hud() {
         registerElements();
@@ -81,29 +81,44 @@ public class Hud implements IMinecraft {
 
         for (HudElement element : elements) {
             Map<String, Object> elementData = new LinkedHashMap<>();
-
             elementData.put("x", element.getX());
             elementData.put("y", element.getY());
-
             hudMap.put(element.getName(), elementData);
         }
+
         return hudMap;
     }
 
     public void load(Config config) {
         for (HudElement element : elements) {
             String name = element.getName();
+            if (!config.hasPath(name)) continue;
 
-            if (config.hasPath(name)) {
+            try {
                 Config elementConfig = config.getConfig(name);
 
                 if (elementConfig.hasPath("x")) {
-                    element.setX((float) elementConfig.getDouble("x"));
+                    double x = elementConfig.getDouble("x");
+                    if (isValidCoordinate(x)) {
+                        element.setX((float) x);
+                    }
                 }
+
                 if (elementConfig.hasPath("y")) {
-                    element.setY((float) elementConfig.getDouble("y"));
+                    double y = elementConfig.getDouble("y");
+                    if (isValidCoordinate(y)) {
+                        element.setY((float) y);
+                    }
                 }
-            }
+            } catch (ConfigException ignored) {}
         }
+    }
+
+    private boolean isValidCoordinate(double coordinate) {
+        if (Double.isNaN(coordinate) || Double.isInfinite(coordinate)) {
+            return false;
+        }
+
+        return coordinate >= -10000 && coordinate <= 10000;
     }
 }

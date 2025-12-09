@@ -2,15 +2,11 @@ package yatwinkle.client.service.option.impl;
 
 import com.typesafe.config.Config;
 import yatwinkle.client.service.option.AbstractOption;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
 public class IntOption extends AbstractOption<Integer> implements IntSupplier {
+
     private final int min, max, step;
-    private int value;
-    private final List<IntConsumer> intListeners = new ArrayList<>();
 
     public IntOption(String id, String name, String description, int defaultValue, int min, int max, int step) {
         super(id, name, description, defaultValue);
@@ -20,9 +16,13 @@ public class IntOption extends AbstractOption<Integer> implements IntSupplier {
         this.value = clamp(defaultValue);
     }
 
-    public IntOption onIntChange(IntConsumer listener) {
-        intListeners.add(listener);
-        return this;
+    @Override
+    protected void setValueInternal(Integer newValue) {
+        int clamped = clamp(newValue);
+        if (this.value != clamped) {
+            this.value = clamped;
+            notifyListeners(clamped);
+        }
     }
 
     private int clamp(int val) {
@@ -33,29 +33,8 @@ public class IntOption extends AbstractOption<Integer> implements IntSupplier {
     }
 
     @Override
-    public int getAsInt() { return value; }
-
-    @Override
-    public Integer get() { return value; }
-
-    public int getMin() { return min; }
-    public int getMax() { return max; }
-    public int getStep() { return step; }
-
-    @Override
-    protected void setValueInternal(Integer newValue) {
-        int finalValue = clamp(newValue);
-        if (this.value == finalValue) return;
-
-        this.value = finalValue;
-
-        if (!intListeners.isEmpty()) {
-            for (IntConsumer listener : new ArrayList<>(intListeners)) {
-                listener.accept(finalValue);
-            }
-        }
-
-        notifyListeners(finalValue);
+    public int getAsInt() {
+        return value;
     }
 
     @Override
@@ -64,9 +43,13 @@ public class IntOption extends AbstractOption<Integer> implements IntSupplier {
     }
 
     @Override
-    public void fromConfig(Config config, String key) {
-        if (config.hasPath(key)) {
-            this.value = Math.max(min, Math.min(max, config.getInt(key)));
+    public void fromConfig(Config config, String path) {
+        if (config.hasPath(path)) {
+            setValueInternal(config.getInt(path));
         }
     }
+
+    public int getMin() { return min; }
+    public int getMax() { return max; }
+    public int getStep() { return step; }
 }

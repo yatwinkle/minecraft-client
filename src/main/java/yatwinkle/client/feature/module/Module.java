@@ -88,10 +88,6 @@ public abstract class Module implements IMinecraftLogger {
         return register(new MultiEnumOption<>(id, name, description, defaultValues));
     }
 
-    protected <T extends Enum<T>> MultiEnumOption<T> multi(String id, String name, String description, Class<T> enumClass) {
-        return register(new MultiEnumOption<>(id, name, description, enumClass));
-    }
-
     private <S extends AbstractOption<?>> S register(S setting) {
         settings.add(setting);
         cachedSettingsView = null;
@@ -158,6 +154,7 @@ public abstract class Module implements IMinecraftLogger {
                 }
             }
         }
+
         return view;
     }
 }

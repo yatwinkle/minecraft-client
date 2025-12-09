@@ -11,17 +11,13 @@ import yatwinkle.client.service.module.Modules;
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
-import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 public final class Configurable implements ClientLogger, AutoCloseable {
-
     private static final String DEFAULT_CONFIG = "default";
     private static final String EXTENSION = ".conf";
     private static final Pattern VALID_CONFIG_NAME = Pattern.compile("^[a-zA-Z0-9_-]+$");
-
     private static final ConfigRenderOptions RENDER_OPTIONS = ConfigRenderOptions.defaults()
             .setOriginComments(false)
             .setComments(true)
@@ -29,28 +25,20 @@ public final class Configurable implements ClientLogger, AutoCloseable {
             .setJson(false);
 
     private final Path configDir;
-    private final ExecutorService ioExecutor;
-    private final AtomicBoolean dirty = new AtomicBoolean(false);
-
     private final Modules modules;
     private final Hud hud;
+    private boolean dirty = false;
 
     public Configurable(Modules modules, Hud hud) {
         this.modules = modules;
         this.hud = hud;
-
         this.configDir = FabricLoader.getInstance().getConfigDir().resolve("yatwinkle");
+
         try {
             Files.createDirectories(configDir);
         } catch (IOException e) {
             error("Failed to create config directory!", e);
         }
-
-        this.ioExecutor = Executors.newSingleThreadExecutor(r -> {
-            Thread thread = new Thread(r, "Yatwinkle-Config-IO");
-            thread.setDaemon(true);
-            return thread;
-        });
     }
 
     public void init() {
@@ -90,8 +78,7 @@ public final class Configurable implements ClientLogger, AutoCloseable {
                 }
             }
 
-            dirty.set(false);
-
+            dirty = false;
         } catch (Exception e) {
             error("Failed to parse config file: " + name, e);
         }
@@ -112,6 +99,7 @@ public final class Configurable implements ClientLogger, AutoCloseable {
             }
         } catch (Exception e) {
             error("Failed to save modules", e);
+            return;
         }
 
         try {
@@ -121,16 +109,16 @@ public final class Configurable implements ClientLogger, AutoCloseable {
             }
         } catch (Exception e) {
             error("Failed to save hud", e);
+            return;
         }
 
-        Config snapshot = ConfigFactory.parseMap(rootMap);
-
-        CompletableFuture.runAsync(() -> writeConfigToFile(name, snapshot), ioExecutor)
-                .exceptionally(ex -> {
-                    error("Failed to save config: " + name, ex);
-                    return null;
-                })
-                .thenRun(() -> dirty.set(false));
+        try {
+            Config config = ConfigFactory.parseMap(rootMap);
+            writeConfigToFile(name, config);
+            dirty = false;
+        } catch (Exception e) {
+            error("Failed to write config: " + name, e);
+        }
     }
 
     public void saveDefaultConfig() {
@@ -139,6 +127,7 @@ public final class Configurable implements ClientLogger, AutoCloseable {
 
     public List<String> listConfigs() {
         if (!Files.exists(configDir)) return Collections.emptyList();
+
         try (Stream<Path> stream = Files.list(configDir)) {
             return stream
                     .filter(p -> p.toString().endsWith(EXTENSION))
@@ -153,27 +142,17 @@ public final class Configurable implements ClientLogger, AutoCloseable {
     }
 
     public void markDirty() {
-        dirty.set(true);
+        dirty = true;
     }
 
     public boolean isDirty() {
-        return dirty.get();
+        return dirty;
     }
 
     @Override
     public void close() {
         if (isDirty()) {
             saveDefaultConfig();
-        }
-
-        ioExecutor.shutdown();
-        try {
-            if (!ioExecutor.awaitTermination(2, TimeUnit.SECONDS)) {
-                ioExecutor.shutdownNow();
-            }
-        } catch (InterruptedException e) {
-            ioExecutor.shutdownNow();
-            Thread.currentThread().interrupt();
         }
     }
 
@@ -187,8 +166,12 @@ public final class Configurable implements ClientLogger, AutoCloseable {
             Path targetPath = getPath(name);
             Path tempPath = targetPath.resolveSibling(targetPath.getFileName() + ".tmp");
 
-            Files.writeString(tempPath, rendered, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-            Files.move(tempPath, targetPath, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            Files.writeString(tempPath, rendered,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING);
+            Files.move(tempPath, targetPath,
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             throw new RuntimeException("Failed to write config file: " + name, e);
         }

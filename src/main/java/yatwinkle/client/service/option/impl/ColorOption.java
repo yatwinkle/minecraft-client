@@ -2,103 +2,73 @@ package yatwinkle.client.service.option.impl;
 
 import com.typesafe.config.Config;
 import yatwinkle.client.service.option.AbstractOption;
-
 import java.awt.Color;
 
-public class ColorOption extends AbstractOption<Color> {
+public class ColorOption extends AbstractOption<Integer> {
 
-    private Color value;
-
-    public ColorOption(String id, String name, String description, Color defaultValue) {
-        super(id, name, description, defaultValue);
-        this.value = defaultValue;
-    }
-
-    public ColorOption(String id, String name, String description, int argb) {
-        this(id, name, description, new Color(argb, true));
-    }
-
-    public void setRed(int red) {
-        setValueInternal(new Color(red, value.getGreen(), value.getBlue(), value.getAlpha()));
-    }
-
-    public void setGreen(int green) {
-        setValueInternal(new Color(value.getRed(), green, value.getBlue(), value.getAlpha()));
-    }
-
-    public void setBlue(int blue) {
-        setValueInternal(new Color(value.getRed(), value.getGreen(), blue, value.getAlpha()));
-    }
-
-    public void setAlpha(int alpha) {
-        setValueInternal(new Color(value.getRed(), value.getGreen(), value.getBlue(), alpha));
-    }
-
-    public float[] getHSB() {
-        return Color.RGBtoHSB(value.getRed(), value.getGreen(), value.getBlue(), null);
-    }
-
-    public float getHue() {
-        return getHSB()[0];
-    }
-
-    public float getSaturation() {
-        return getHSB()[1];
-    }
-
-    public float getBrightness() {
-        return getHSB()[2];
-    }
-
-    public void setHue(float hue) {
-        float[] hsb = getHSB();
-        int rgb = Color.HSBtoRGB(hue, hsb[1], hsb[2]);
-        Color newCol = new Color((rgb & 0x00FFFFFF) | (value.getAlpha() << 24), true);
-        setValueInternal(newCol);
-    }
-
-    public void setSaturation(float saturation) {
-        float[] hsb = getHSB();
-        int rgb = Color.HSBtoRGB(hsb[0], saturation, hsb[2]);
-        Color newCol = new Color((rgb & 0x00FFFFFF) | (value.getAlpha() << 24), true);
-        setValueInternal(newCol);
-    }
-
-    public void setBrightness(float brightness) {
-        float[] hsb = getHSB();
-        int rgb = Color.HSBtoRGB(hsb[0], hsb[1], brightness);
-        Color newCol = new Color((rgb & 0x00FFFFFF) | (value.getAlpha() << 24), true);
-        setValueInternal(newCol);
-    }
-
-    public int getInt() {
-        return value.getRGB();
+    public ColorOption(String id, String name, String description, int defaultArgb) {
+        super(id, name, description, defaultArgb);
     }
 
     @Override
-    public Color get() {
+    protected void setValueInternal(Integer newValue) {
+        if (!this.value.equals(newValue)) {
+            this.value = newValue;
+            notifyListeners(newValue);
+        }
+    }
+
+    public int getPack() {
         return value;
     }
 
-    @Override
-    protected void setValueInternal(Color newValue) {
-        if (newValue == null) return;
+    public void setRed(int red) {
+        setValueInternal((value & 0xFF00FFFF) | (red << 16));
+    }
 
-        if (this.value.equals(newValue)) return;
+    public void setGreen(int green) {
+        setValueInternal((value & 0xFFFF00FF) | (green << 8));
+    }
 
-        this.value = newValue;
-        notifyListeners(newValue);
+    public void setBlue(int blue) {
+        setValueInternal((value & 0xFFFFFF00) | blue);
+    }
+
+    public void setAlpha(int alpha) {
+        setValueInternal((value & 0x00FFFFFF) | (alpha << 24));
+    }
+
+    public int getRed() { return (value >> 16) & 0xFF; }
+    public int getGreen() { return (value >> 8) & 0xFF; }
+    public int getBlue() { return value & 0xFF; }
+    public int getAlpha() { return (value >> 24) & 0xFF; }
+
+    public float[] getHSB() {
+        return Color.RGBtoHSB(getRed(), getGreen(), getBlue(), null);
+    }
+
+    public void setHSB(float h, float s, float b) {
+        int rgb = Color.HSBtoRGB(h, s, b);
+        setValueInternal((rgb & 0x00FFFFFF) | (value & 0xFF000000));
     }
 
     @Override
     public Object toConfigValue() {
-        return value.getRGB();
+        return String.format("#%08X", value);
     }
 
     @Override
-    public void fromConfig(Config config, String key) {
-        if (config.hasPath(key)) {
-            this.value = new Color(config.getInt(key), true);
+    public void fromConfig(Config config, String path) {
+        if (config.hasPath(path)) {
+            try {
+                String hex = config.getString(path);
+                long val = Long.parseLong(hex.replace("#", ""), 16);
+                setValueInternal((int) val);
+            } catch (Exception e) {
+                if (config.getAnyRef(path) instanceof Number) {
+                    setValueInternal(config.getInt(path));
+                }
+            }
         }
     }
 }

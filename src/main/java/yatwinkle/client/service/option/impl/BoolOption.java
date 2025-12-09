@@ -1,20 +1,25 @@
 package yatwinkle.client.service.option.impl;
 
-import java.util.function.BooleanSupplier;
-
 import com.typesafe.config.Config;
 import yatwinkle.client.service.option.AbstractOption;
+import java.util.function.BooleanSupplier;
 
 public class BoolOption extends AbstractOption<Boolean> implements BooleanSupplier {
-    private boolean value;
 
     public BoolOption(String id, String name, String description, boolean defaultValue) {
         super(id, name, description, defaultValue);
-        this.value = defaultValue;
     }
 
     public void toggle() {
         setValueInternal(!value);
+    }
+
+    @Override
+    protected void setValueInternal(Boolean newValue) {
+        if (this.value != newValue) {
+            this.value = newValue;
+            notifyListeners(newValue);
+        }
     }
 
     @Override
@@ -23,28 +28,14 @@ public class BoolOption extends AbstractOption<Boolean> implements BooleanSuppli
     }
 
     @Override
-    public Boolean get() {
-        return value;
-    }
-
-    @Override
-    public void setValueInternal(Boolean newValue) {
-        boolean val = newValue;
-        if (this.value == val) return;
-
-        this.value = val;
-        notifyListeners(val);
-    }
-
-    @Override
     public Object toConfigValue() {
         return value;
     }
 
     @Override
-    public void fromConfig(Config config, String key) {
-        if (config.hasPath(key)) {
-            this.value = config.getBoolean(key);
+    public void fromConfig(Config config, String path) {
+        if (config.hasPath(path)) {
+            setValueInternal(config.getBoolean(path));
         }
     }
 }
