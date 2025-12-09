@@ -1,5 +1,6 @@
 package yatwinkle.client.service.render.builders.impl;
 
+import org.joml.Matrix4f;
 import yatwinkle.client.service.render.builders.AbstractBuilder;
 import yatwinkle.client.service.render.builders.states.QuadColorState;
 import yatwinkle.client.service.render.builders.states.QuadRadiusState;
@@ -39,6 +40,10 @@ public final class TextureBuilder extends AbstractBuilder<BuiltTexture> {
 
     public TextureBuilder texture(float u, float v, float texWidth, float texHeight, AbstractTexture texture) {
         return texture(u, v, texWidth, texHeight, texture.getGlId());
+    }
+
+    public void draw(Matrix4f matrix, float x, float y) {
+        this.build().render(matrix, x, y);
     }
 
     public TextureBuilder texture(float u, float v, float texWidth, float texHeight, int textureId) {

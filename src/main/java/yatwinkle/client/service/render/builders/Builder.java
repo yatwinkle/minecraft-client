@@ -1,36 +1,75 @@
 package yatwinkle.client.service.render.builders;
 
+import net.minecraft.client.util.math.MatrixStack;
+import org.joml.Matrix4f;
+import yatwinkle.client.helper.render.FColor;
 import yatwinkle.client.service.render.builders.impl.DualKawaseBuilder;
 import yatwinkle.client.service.render.builders.impl.BorderBuilder;
 import yatwinkle.client.service.render.builders.impl.RectangleBuilder;
 import yatwinkle.client.service.render.builders.impl.TextureBuilder;
-import yatwinkle.client.service.render.builders.impl.TextBuilder;;
+import yatwinkle.client.service.render.builders.impl.TextBuilder;
+import yatwinkle.client.service.render.builders.states.QuadColorState;
+import yatwinkle.client.service.render.builders.states.QuadRadiusState;
+import yatwinkle.client.service.render.builders.states.SizeState;
+import yatwinkle.client.service.render.msdf.MsdfFont;
 
 public final class Builder {
-
     private static final RectangleBuilder RECTANGLE_BUILDER = new RectangleBuilder();
     private static final BorderBuilder BORDER_BUILDER = new BorderBuilder();
     private static final TextureBuilder TEXTURE_BUILDER = new TextureBuilder();
     private static final TextBuilder TEXT_BUILDER = new TextBuilder();
     private static final DualKawaseBuilder DUAL_KAWASE_BUILDER = new DualKawaseBuilder();
 
-    public static RectangleBuilder rectangle() {
-        return RECTANGLE_BUILDER;
+    public static void rect(MatrixStack matrices, float x, float y, float width, float height, float round, FColor color) {
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        RECTANGLE_BUILDER
+                .size(new SizeState(width, height))
+                .color(new QuadColorState(color))
+                .radius(new QuadRadiusState(round))
+                .smoothness(1.0f)
+                .draw(matrix, x, y);
     }
 
-    public static BorderBuilder border() {
-        return BORDER_BUILDER;
+    public static void border(MatrixStack matrices, float x, float y, float width, float height, float round, FColor color) {
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        BORDER_BUILDER
+                .size(new SizeState(width, height))
+                .color(new QuadColorState(color))
+                .radius(new QuadRadiusState(round))
+                .draw(matrix, x, y);
     }
 
-    public static TextureBuilder texture() {
-        return TEXTURE_BUILDER;
+    public static void texture(MatrixStack matrices, float x, float y, float width, float height, int textureId) {
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        TEXTURE_BUILDER
+                .size(new SizeState(width, height))
+                .color(QuadColorState.WHITE)
+                .radius(QuadRadiusState.NO_ROUND)
+                .smoothness(1.0f)
+                .texture(0.0f, 0.0f, 1.0f, 1.0f, textureId)
+                .draw(matrix, x, y);
     }
 
-    public static TextBuilder text() {
-        return TEXT_BUILDER;
+    public static void text(MatrixStack matrices, float x, float y, MsdfFont font, String text, float size, FColor color) {
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        TEXT_BUILDER
+                .font(font)
+                .text(text)
+                .size(size)
+                .thickness(0.05f)
+                .color(color)
+                .smoothness(0.5f)
+                .spacing(0.0f)
+                .draw(matrix, x, y);
     }
 
-    public static DualKawaseBuilder blur() {
-        return DUAL_KAWASE_BUILDER;
+    public static void blur(MatrixStack matrices, float x, float y, float width, float height, float round) {
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        DUAL_KAWASE_BUILDER
+                .size(new SizeState(width, height))
+                .color(new QuadColorState(FColor.WHITE))
+                .radius(new QuadRadiusState(round))
+                .smoothness(1.0f)
+                .draw(matrix, x, y);
     }
 }

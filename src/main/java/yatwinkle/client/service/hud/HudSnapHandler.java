@@ -2,9 +2,9 @@ package yatwinkle.client.service.hud;
 
 import net.minecraft.client.gui.DrawContext;
 import yatwinkle.client.feature.hud.HudElement;
-import yatwinkle.client.helper.render.DrawHelper;
+import yatwinkle.client.helper.render.FColor;
+import yatwinkle.client.service.render.builders.Builder;
 
-import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -81,11 +81,11 @@ public class HudSnapHandler {
     public void renderGuides(DrawContext context, double viewportWidth, double viewportHeight) {
         for (SnapGuide guide : activeGuides) {
             if (guide.isVertical) {
-                DrawHelper.drawRect(context.getMatrices(), guide.pos, 0, 1.0f,
-                        (float) viewportHeight, 0, Color.WHITE);
+                Builder.rect(context.getMatrices(), guide.pos, 0, 1.0f,
+                        (float) viewportHeight, 0, FColor.WHITE);
             } else {
-                DrawHelper.drawRect(context.getMatrices(), 0, guide.pos,
-                        (float) viewportWidth, 1.0f, 0, Color.WHITE);
+                Builder.rect(context.getMatrices(), 0, guide.pos,
+                        (float) viewportWidth, 1.0f, 0, FColor.WHITE);
             }
         }
     }

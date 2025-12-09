@@ -2,9 +2,8 @@ package yatwinkle.client.feature.hud;
 
 import net.minecraft.client.gui.DrawContext;
 import yatwinkle.client.helper.IMinecraftLogger;
-import yatwinkle.client.helper.render.DrawHelper;
-
-import java.awt.*;
+import yatwinkle.client.helper.render.FColor;
+import yatwinkle.client.service.render.builders.Builder;
 
 public abstract class HudElement implements IMinecraftLogger {
     private final String name;
@@ -28,7 +27,7 @@ public abstract class HudElement implements IMinecraftLogger {
 
     public void renderDummy(DrawContext context) {
         if (shouldRender()) {
-            DrawHelper.drawBorder(context.getMatrices(), x, y, width, height, 0, Color.WHITE);
+            Builder.border(context.getMatrices(), x, y, width, height, 0, FColor.WHITE);
             render(context);
         }
     }

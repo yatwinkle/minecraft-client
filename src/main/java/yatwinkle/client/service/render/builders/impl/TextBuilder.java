@@ -1,7 +1,7 @@
 package yatwinkle.client.service.render.builders.impl;
 
-import java.awt.Color;
-
+import org.joml.Matrix4f;
+import yatwinkle.client.helper.render.FColor;
 import yatwinkle.client.service.render.builders.AbstractBuilder;
 import yatwinkle.client.service.render.msdf.MsdfFont;
 import yatwinkle.client.service.render.renderers.impl.BuiltText;
@@ -38,7 +38,7 @@ public final class TextBuilder extends AbstractBuilder<BuiltText> {
         return this;
     }
 
-    public TextBuilder color(Color color) {
+    public TextBuilder color(FColor color) {
         return this.color(color.getRGB());
     }
 
@@ -57,7 +57,7 @@ public final class TextBuilder extends AbstractBuilder<BuiltText> {
         return this;
     }
 
-    public TextBuilder outline(Color color, float thickness) {
+    public TextBuilder outline(FColor color, float thickness) {
         return this.outline(color.getRGB(), thickness);
     }
 
@@ -65,6 +65,10 @@ public final class TextBuilder extends AbstractBuilder<BuiltText> {
         this.outlineColor = color;
         this.outlineThickness = thickness;
         return this;
+    }
+
+    public void draw(Matrix4f matrix, float x, float y) {
+        this.build().render(matrix, x, y);
     }
 
     @Override

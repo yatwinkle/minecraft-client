@@ -1,8 +1,8 @@
 package yatwinkle.client.service.option.impl;
 
 import com.typesafe.config.Config;
+import yatwinkle.client.helper.render.FColor;
 import yatwinkle.client.service.option.AbstractOption;
-import java.awt.Color;
 
 public class ColorOption extends AbstractOption<Integer> {
 
@@ -44,11 +44,11 @@ public class ColorOption extends AbstractOption<Integer> {
     public int getAlpha() { return (value >> 24) & 0xFF; }
 
     public float[] getHSB() {
-        return Color.RGBtoHSB(getRed(), getGreen(), getBlue(), null);
+        return FColor.RGBtoHSB(getRed(), getGreen(), getBlue(), null);
     }
 
     public void setHSB(float h, float s, float b) {
-        int rgb = Color.HSBtoRGB(h, s, b);
+        int rgb = FColor.HSBtoRGB(h, s, b);
         setValueInternal((rgb & 0x00FFFFFF) | (value & 0xFF000000));
     }
 
