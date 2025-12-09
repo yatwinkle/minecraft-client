@@ -1,6 +1,7 @@
-package yatwinkle.client.service.setting.impl;
+package yatwinkle.client.service.option.impl;
 
-import yatwinkle.client.service.setting.AbstractOption;
+import com.typesafe.config.Config;
+import yatwinkle.client.service.option.AbstractOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleConsumer;
@@ -19,15 +20,27 @@ public class DoubleOption extends AbstractOption<Double> implements DoubleSuppli
         this.value = clamp(defaultValue);
     }
 
+    public DoubleOption onDoubleChange(DoubleConsumer listener) {
+        doubleListeners.add(listener);
+        return this;
+    }
+
+    private double clamp(double val) {
+        if (step > 0) {
+            val = min + Math.round((val - min) / step) * step;
+        }
+        return Math.min(max, Math.max(min, val));
+    }
+
+    public double getMin() { return min; }
+    public double getMax() { return max; }
+    public double getStep() { return step; }
+
     @Override
     public double getAsDouble() { return value; }
 
     @Override
     public Double get() { return value; }
-
-    public double getMin() { return min; }
-    public double getMax() { return max; }
-    public double getStep() { return step; }
 
     @Override
     protected void setValueInternal(Double newValue) {
@@ -45,16 +58,18 @@ public class DoubleOption extends AbstractOption<Double> implements DoubleSuppli
         notifyListeners(finalValue);
     }
 
-
-    public DoubleOption onDoubleChange(DoubleConsumer listener) {
-        doubleListeners.add(listener);
-        return this;
+    @Override
+    public Object toConfigValue() {
+        return value;
     }
 
-    private double clamp(double val) {
-        if (step > 0) {
-            val = min + Math.round((val - min) / step) * step;
+    @Override
+    public void fromConfig(Config config, String key) {
+        if (config.hasPath(key)) {
+            double val = config.getDouble(key);
+            if (val < min) val = min;
+            if (val > max) val = max;
+            this.value = val;
         }
-        return Math.min(max, Math.max(min, val));
     }
 }

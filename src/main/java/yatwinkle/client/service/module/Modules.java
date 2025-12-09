@@ -1,19 +1,19 @@
 package yatwinkle.client.service.module;
 
+import com.typesafe.config.Config;
 import yatwinkle.client.feature.event.client.EventKeyboardKey;
 import yatwinkle.client.feature.module.Module;
 import yatwinkle.client.feature.module.player.*;
+import yatwinkle.client.service.config.IConfigurable;
 import yatwinkle.client.service.event.AtomicBus;
 import yatwinkle.client.service.event.Listener;
+import yatwinkle.client.service.option.AbstractOption;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class Modules {
+public class Modules implements IConfigurable {
 
     private final Map<String, Module> modulesById = new ConcurrentHashMap<>();
     private final Map<Class<? extends Module>, yatwinkle.client.feature.module.Module> modulesByClass = new ConcurrentHashMap<>();
@@ -89,5 +89,46 @@ public class Modules {
             cachedModulesView = view;
         }
         return view;
+    }
+
+    @Override
+    public String getName() { return "modules"; }
+
+    @Override
+    public Object save() {
+        Map<String, Object> map = new LinkedHashMap<>();
+        for (Module module : getAll()) {
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("enabled", module.isActive());
+            data.put("key", module.getKey());
+
+            Map<String, Object> settings = new LinkedHashMap<>();
+            for (AbstractOption<?> opt : module.getSettings()) {
+                settings.put(opt.getId(), opt.toConfigValue());
+            }
+            if (!settings.isEmpty()) data.put("settings", settings);
+
+            map.put(module.getId(), data);
+        }
+        return map;
+    }
+
+    @Override
+    public void load(Config config) {
+        for (Module module : getAll()) {
+            if (!config.hasPath(module.getId())) continue;
+            Config cfg = config.getConfig(module.getId());
+
+            if (cfg.hasPath("enabled")) module.setState(cfg.getBoolean("enabled"));
+            if (cfg.hasPath("key")) module.setKey(cfg.getInt("key"));
+
+            if (cfg.hasPath("settings")) {
+                Config s = cfg.getConfig("settings");
+
+                for (AbstractOption<?> opt : module.getSettings()) {
+                    opt.fromConfig(s, opt.getId());
+                }
+            }
+        }
     }
 }

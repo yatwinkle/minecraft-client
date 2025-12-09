@@ -1,6 +1,7 @@
-package yatwinkle.client.service.setting.impl;
+package yatwinkle.client.service.option.impl;
 
-import yatwinkle.client.service.setting.AbstractOption;
+import com.typesafe.config.Config;
+import yatwinkle.client.service.option.AbstractOption;
 
 import java.awt.Color;
 
@@ -15,25 +16,6 @@ public class ColorOption extends AbstractOption<Color> {
 
     public ColorOption(String id, String name, String description, int argb) {
         this(id, name, description, new Color(argb, true));
-    }
-
-    @Override
-    public Color get() {
-        return value;
-    }
-
-    public int getInt() {
-        return value.getRGB();
-    }
-
-    @Override
-    protected void setValueInternal(Color newValue) {
-        if (newValue == null) return;
-
-        if (this.value.equals(newValue)) return;
-
-        this.value = newValue;
-        notifyListeners(newValue);
     }
 
     public void setRed(int red) {
@@ -87,5 +69,36 @@ public class ColorOption extends AbstractOption<Color> {
         int rgb = Color.HSBtoRGB(hsb[0], hsb[1], brightness);
         Color newCol = new Color((rgb & 0x00FFFFFF) | (value.getAlpha() << 24), true);
         setValueInternal(newCol);
+    }
+
+    public int getInt() {
+        return value.getRGB();
+    }
+
+    @Override
+    public Color get() {
+        return value;
+    }
+
+    @Override
+    protected void setValueInternal(Color newValue) {
+        if (newValue == null) return;
+
+        if (this.value.equals(newValue)) return;
+
+        this.value = newValue;
+        notifyListeners(newValue);
+    }
+
+    @Override
+    public Object toConfigValue() {
+        return value.getRGB();
+    }
+
+    @Override
+    public void fromConfig(Config config, String key) {
+        if (config.hasPath(key)) {
+            this.value = new Color(config.getInt(key), true);
+        }
     }
 }

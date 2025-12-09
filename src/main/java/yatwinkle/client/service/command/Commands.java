@@ -5,14 +5,14 @@ import yatwinkle.client.feature.command.impl.PanicCommand;
 import yatwinkle.client.feature.command.impl.PrefixCommand;
 import yatwinkle.client.feature.command.impl.ToggleCommand;
 import yatwinkle.client.feature.event.network.ChatEvent;
-import yatwinkle.client.helper.MinecraftLogger;
+import yatwinkle.client.helper.IMinecraftLogger;
 import yatwinkle.client.service.event.AtomicBus;
 import yatwinkle.client.service.event.Listener;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-public final class Commands implements MinecraftLogger {
+public final class Commands implements IMinecraftLogger {
 
     public static String PREFIX = ".";
 

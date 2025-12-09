@@ -1,6 +1,7 @@
-package yatwinkle.client.service.setting.impl;
+package yatwinkle.client.service.option.impl;
 
-import yatwinkle.client.service.setting.AbstractOption;
+import com.typesafe.config.Config;
+import yatwinkle.client.service.option.AbstractOption;
 import java.util.Objects;
 import java.util.function.Predicate;
 
@@ -17,6 +18,20 @@ public class StringOption extends AbstractOption<String> {
         super(id, name, description, defaultValue);
         this.value = defaultValue;
         this.validator = validator;
+    }
+
+    public void append(String text) {
+        setValueInternal(this.value + text);
+    }
+
+    public void backspace() {
+        if (value != null && !value.isEmpty()) {
+            setValueInternal(value.substring(0, value.length() - 1));
+        }
+    }
+
+    public void clear() {
+        setValueInternal("");
     }
 
     @Override
@@ -36,17 +51,15 @@ public class StringOption extends AbstractOption<String> {
         notifyListeners(newValue);
     }
 
-    public void append(String text) {
-        setValueInternal(this.value + text);
+    @Override
+    public Object toConfigValue() {
+        return value;
     }
 
-    public void backspace() {
-        if (value != null && !value.isEmpty()) {
-            setValueInternal(value.substring(0, value.length() - 1));
+    @Override
+    public void fromConfig(Config config, String key) {
+        if (config.hasPath(key)) {
+            this.value = config.getString(key);
         }
-    }
-
-    public void clear() {
-        setValueInternal("");
     }
 }

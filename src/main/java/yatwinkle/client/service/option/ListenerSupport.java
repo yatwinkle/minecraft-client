@@ -1,4 +1,4 @@
-package yatwinkle.client.service.setting;
+package yatwinkle.client.service.option;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -9,12 +9,11 @@ import java.util.stream.Collectors;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
-import yatwinkle.client.helper.MinecraftInstances;
+import yatwinkle.client.helper.IMinecraft;
 
-public final class ResourceProvider implements MinecraftInstances {
+public final class ResourceProvider implements IMinecraft {
 
 	private static final ResourceManager RESOURCE_MANAGER = client.getResourceManager();
 	private static final Gson GSON = new Gson();

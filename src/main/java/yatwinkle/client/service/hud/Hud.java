@@ -1,20 +1,24 @@
 package yatwinkle.client.service.hud;
 
+import com.typesafe.config.Config;
 import org.lwjgl.glfw.GLFW;
 import yatwinkle.client.feature.event.client.EventKeyboardKey;
 import yatwinkle.client.feature.event.hud.EventInGameHud;
 import yatwinkle.client.feature.hud.HudElement;
 import yatwinkle.client.feature.hud.element.IslandElement;
 import yatwinkle.client.feature.hud.element.WatermarkElement;
-import yatwinkle.client.helper.MinecraftInstances;
+import yatwinkle.client.helper.IMinecraft;
 import yatwinkle.client.helper.render.VirtualResolution;
+import yatwinkle.client.service.config.IConfigurable;
 import yatwinkle.client.service.event.AtomicBus;
 import yatwinkle.client.service.event.Listener;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class Hud implements MinecraftInstances {
+public class Hud implements IMinecraft, IConfigurable {
 
     private final List<HudElement> elements = new CopyOnWriteArrayList<>();
 
@@ -71,5 +75,41 @@ public class Hud implements MinecraftInstances {
 
     public List<HudElement> getElements() {
         return elements;
+    }
+
+    @Override
+    public String getName() { return "hud"; }
+
+    @Override
+    public Object save() {
+        Map<String, Object> hudMap = new LinkedHashMap<>();
+
+        for (HudElement element : elements) {
+            Map<String, Object> elementData = new LinkedHashMap<>();
+
+            elementData.put("x", element.getX());
+            elementData.put("y", element.getY());
+
+            hudMap.put(element.getName(), elementData);
+        }
+        return hudMap;
+    }
+
+    @Override
+    public void load(Config config) {
+        for (HudElement element : elements) {
+            String name = element.getName();
+
+            if (config.hasPath(name)) {
+                Config elementConfig = config.getConfig(name);
+
+                if (elementConfig.hasPath("x")) {
+                    element.setX((float) elementConfig.getDouble("x"));
+                }
+                if (elementConfig.hasPath("y")) {
+                    element.setY((float) elementConfig.getDouble("y"));
+                }
+            }
+        }
     }
 }

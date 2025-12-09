@@ -5,7 +5,7 @@ import net.minecraft.util.Formatting;
 
 import java.util.Objects;
 
-public interface MinecraftLogger extends MinecraftInstances {
+public interface IMinecraftLogger extends IMinecraft {
 
     Text prefix =
             Text.literal("(").formatted(Formatting.GRAY)

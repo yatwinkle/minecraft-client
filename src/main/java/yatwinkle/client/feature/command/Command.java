@@ -1,11 +1,11 @@
 package yatwinkle.client.feature.command;
 
-import yatwinkle.client.helper.MinecraftLogger;
+import yatwinkle.client.helper.IMinecraftLogger;
 
 import java.util.Collections;
 import java.util.List;
 
-public abstract class Command implements MinecraftLogger {
+public abstract class Command implements IMinecraftLogger {
 
     private final String name;
     private final String description;

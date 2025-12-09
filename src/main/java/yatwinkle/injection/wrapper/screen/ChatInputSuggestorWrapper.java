@@ -3,14 +3,14 @@ package yatwinkle.injection.wrapper.screen;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import yatwinkle.ClientMain;
-import yatwinkle.client.helper.MinecraftInstances;
+import yatwinkle.client.helper.IMinecraft;
 import yatwinkle.client.service.command.Commands;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
-public class ChatInputSuggestorWrapper implements MinecraftInstances {
+public class ChatInputSuggestorWrapper implements IMinecraft {
 
     public static boolean onRefresh(String text, Consumer<CompletableFuture<Suggestions>> suggestionSetter, Runnable showMethod) {
         if (text.startsWith(Commands.PREFIX)) {

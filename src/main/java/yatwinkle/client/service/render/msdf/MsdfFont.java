@@ -8,17 +8,16 @@ import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
-import yatwinkle.client.helper.MinecraftInstances;
+import yatwinkle.client.helper.IMinecraft;
 import yatwinkle.client.service.render.msdf.FontData.AtlasData;
 import yatwinkle.client.service.render.msdf.FontData.GlyphData;
 import yatwinkle.client.service.render.msdf.FontData.MetricsData;
 import yatwinkle.client.service.render.providers.ResourceProvider;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.util.Identifier;
 
-public final class MsdfFont implements MinecraftInstances {
+public final class MsdfFont implements IMinecraft {
 
 	private final String name;
 	private final AbstractTexture texture;

@@ -5,9 +5,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.ItemStack;
 import org.joml.Matrix4f;
-import yatwinkle.client.helper.MinecraftInstances;
+import yatwinkle.client.helper.IMinecraft;
 
-public class VirtualResolution implements MinecraftInstances {
+public class VirtualResolution implements IMinecraft {
     private static float hudScale = 1.0f;
 
     private static void withVirtualProjection(

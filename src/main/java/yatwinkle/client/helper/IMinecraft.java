@@ -2,7 +2,7 @@ package yatwinkle.client.helper;
 
 import net.minecraft.client.MinecraftClient;
 
-public interface MinecraftInstances {
+public interface IMinecraft {
 
     MinecraftClient client = MinecraftClient.getInstance();
 }

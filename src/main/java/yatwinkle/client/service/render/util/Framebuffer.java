@@ -1,14 +1,13 @@
 package yatwinkle.client.service.render.util;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import net.minecraft.client.MinecraftClient;
-import yatwinkle.client.helper.MinecraftInstances;
+import yatwinkle.client.helper.IMinecraft;
 
 import java.nio.ByteBuffer;
 
 import static org.lwjgl.opengl.GL32C.*;
 
-public class Framebuffer implements MinecraftInstances {
+public class Framebuffer implements IMinecraft {
     private int id;
     public int texture;
     public double sizeMulti = 1;

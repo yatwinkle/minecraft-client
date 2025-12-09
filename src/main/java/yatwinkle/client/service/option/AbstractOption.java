@@ -1,4 +1,6 @@
-package yatwinkle.client.service.setting;
+package yatwinkle.client.service.option;
+
+import com.typesafe.config.Config;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -53,4 +55,8 @@ public abstract class AbstractOption<T> {
     protected boolean hasListeners() {
         return listenerSupport.hasListeners();
     }
+
+    public abstract Object toConfigValue();
+
+    public abstract void fromConfig(Config config, String key);
 }

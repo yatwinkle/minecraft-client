@@ -1,25 +1,20 @@
 package yatwinkle.client.service.config;
 
+import com.typesafe.config.Config;
 import com.typesafe.config.ConfigFactory;
 import com.typesafe.config.ConfigRenderOptions;
 import net.fabricmc.loader.api.FabricLoader;
 import yatwinkle.client.helper.ClientLogger;
-import yatwinkle.client.service.hud.Hud;
-import yatwinkle.client.service.module.Modules;
 
 import java.io.IOException;
 import java.nio.file.*;
-import java.util.Collections;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
+import java.util.*;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-public final class ConfigManager implements ClientLogger, AutoCloseable {
+public final class Configurable implements ClientLogger, AutoCloseable {
 
     private static final String DEFAULT_CONFIG = "default";
     private static final String EXTENSION = ".conf";
@@ -34,11 +29,10 @@ public final class ConfigManager implements ClientLogger, AutoCloseable {
     private final Path configDir;
     private final ExecutorService ioExecutor;
     private final AtomicBoolean dirty = new AtomicBoolean(false);
-    private final ConfigSerializer serializer;
 
-    public ConfigManager(Modules modules, Hud hud) {
-        this.serializer = new ConfigSerializer(modules, hud);
+    private final List<IConfigurable> configurables = new CopyOnWriteArrayList<>();
 
+    public Configurable() {
         this.configDir = FabricLoader.getInstance().getConfigDir().resolve("yatwinkle");
 
         try {
@@ -54,12 +48,12 @@ public final class ConfigManager implements ClientLogger, AutoCloseable {
         });
     }
 
-    public void init() {
-        loadConfig(DEFAULT_CONFIG);
+    public void register(IConfigurable IConfigurable) {
+        this.configurables.add(IConfigurable);
     }
 
-    public void saveDefaultConfig() {
-        saveConfig(DEFAULT_CONFIG);
+    public void init() {
+        loadConfig(DEFAULT_CONFIG);
     }
 
     public void loadConfig(String name) {
@@ -70,17 +64,28 @@ public final class ConfigManager implements ClientLogger, AutoCloseable {
 
         Path path = getPath(name);
         if (!Files.exists(path)) {
-            if (DEFAULT_CONFIG.equals(name)) {
-                return;
+            if (!DEFAULT_CONFIG.equals(name)) {
+                error("Config file not found: " + name);
             }
-            error("Config file not found: " + name);
             return;
         }
 
         try {
-            com.typesafe.config.Config loadedConfig = ConfigFactory.parseFile(path.toFile());
-            serializer.deserialize(loadedConfig);
+            Config loadedConfig = ConfigFactory.parseFile(path.toFile());
+
+            for (IConfigurable IConfigurable : configurables) {
+                String section = IConfigurable.getName();
+                if (loadedConfig.hasPath(section)) {
+                    try {
+                        IConfigurable.load(loadedConfig.getConfig(section));
+                    } catch (Exception e) {
+                        error("Failed to load section: " + section, e);
+                    }
+                }
+            }
+
             dirty.set(false);
+
         } catch (Exception e) {
             error("Failed to parse config file: " + name, e);
         }
@@ -92,7 +97,20 @@ public final class ConfigManager implements ClientLogger, AutoCloseable {
             return;
         }
 
-        com.typesafe.config.Config snapshot = serializer.serialize();
+        Map<String, Object> rootMap = new LinkedHashMap<>();
+
+        for (IConfigurable IConfigurable : configurables) {
+            try {
+                Object data = IConfigurable.save();
+                if (data != null) {
+                    rootMap.put(IConfigurable.getName(), data);
+                }
+            } catch (Exception e) {
+                error("Failed to save section: " + IConfigurable.getName(), e);
+            }
+        }
+
+        Config snapshot = ConfigFactory.parseMap(rootMap);
 
         CompletableFuture.runAsync(() -> writeConfigToFile(name, snapshot), ioExecutor)
                 .exceptionally(ex -> {
@@ -102,9 +120,12 @@ public final class ConfigManager implements ClientLogger, AutoCloseable {
                 .thenRun(() -> dirty.set(false));
     }
 
+    public void saveDefaultConfig() {
+        saveConfig(DEFAULT_CONFIG);
+    }
+
     public List<String> listConfigs() {
         if (!Files.exists(configDir)) return Collections.emptyList();
-
         try (Stream<Path> stream = Files.list(configDir)) {
             return stream
                     .filter(p -> p.toString().endsWith(EXTENSION))
@@ -147,7 +168,7 @@ public final class ConfigManager implements ClientLogger, AutoCloseable {
         return name != null && VALID_CONFIG_NAME.matcher(name).matches();
     }
 
-    private void writeConfigToFile(String name, com.typesafe.config.Config config) {
+    private void writeConfigToFile(String name, Config config) {
         try {
             String rendered = config.root().render(RENDER_OPTIONS);
             Path targetPath = getPath(name);

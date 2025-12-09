@@ -2,15 +2,14 @@ package yatwinkle.client.service.render.util;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.ints.IntDoubleImmutablePair;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.render.*;
-import yatwinkle.client.helper.MinecraftInstances;
+import yatwinkle.client.helper.IMinecraft;
 import yatwinkle.client.service.render.providers.ResourceProvider;
 
-public class BlurRenderer implements MinecraftInstances {
+public class BlurRenderer implements IMinecraft {
     private static final ShaderProgramKey BLUR_UP = new ShaderProgramKey(
             ResourceProvider.getShaderIdentifier("blur_up"),
             VertexFormats.POSITION,

@@ -1,12 +1,12 @@
 package yatwinkle.client.feature.hud;
 
 import net.minecraft.client.gui.DrawContext;
-import yatwinkle.client.helper.MinecraftLogger;
+import yatwinkle.client.helper.IMinecraftLogger;
 import yatwinkle.client.helper.render.DrawHelper;
 
 import java.awt.*;
 
-public abstract class HudElement implements MinecraftLogger {
+public abstract class HudElement implements IMinecraftLogger {
     private final String name;
     private float x, y, width, height;
     private boolean dragging;

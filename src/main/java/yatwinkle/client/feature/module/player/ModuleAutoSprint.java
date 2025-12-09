@@ -2,13 +2,13 @@ package yatwinkle.client.feature.module.player;
 
 import org.lwjgl.glfw.GLFW;
 import yatwinkle.client.feature.event.network.EventPlayerTick;
-import yatwinkle.client.helper.MinecraftInstances;
+import yatwinkle.client.helper.IMinecraft;
 import yatwinkle.client.service.event.Listener;
 import yatwinkle.client.service.module.Category;
 import yatwinkle.client.feature.module.Module;
 import yatwinkle.injection.mixin.accessor.ClientPlayerEntityAccessor;
 
-public class ModuleAutoSprint extends Module implements MinecraftInstances {
+public class ModuleAutoSprint extends Module implements IMinecraft {
 
     public ModuleAutoSprint() {
         super("AutoSprint", "Auto Sprint", Category.MOVEMENT, GLFW.GLFW_KEY_X, true);

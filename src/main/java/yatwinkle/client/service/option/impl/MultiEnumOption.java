@@ -1,9 +1,12 @@
-package yatwinkle.client.service.setting.impl;
+package yatwinkle.client.service.option.impl;
 
-import yatwinkle.client.service.setting.AbstractOption;
+import com.typesafe.config.Config;
+import yatwinkle.client.service.option.AbstractOption;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class MultiEnumOption<T extends Enum<T>> extends AbstractOption<Set<T>> {
     private long bitMask;
@@ -103,5 +106,27 @@ public class MultiEnumOption<T extends Enum<T>> extends AbstractOption<Set<T>> {
             mask |= (1L << v.ordinal());
         }
         return mask;
+    }
+
+    @Override
+    public Object toConfigValue() {
+        return cachedSet.stream()
+                .map(Enum::name)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public void fromConfig(Config config, String key) {
+        if (config.hasPath(key)) {
+            try {
+                List<String> enumNames = config.getStringList(key);
+                long mask = 0L;
+                for (String enumName : enumNames) {
+                    T enumValue = Enum.valueOf(enumClass, enumName);
+                    mask |= (1L << enumValue.ordinal());
+                }
+                updateState(mask);
+            } catch (IllegalArgumentException ignored) {}
+        }
     }
 }

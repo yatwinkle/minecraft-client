@@ -1,13 +1,13 @@
 package yatwinkle.client.feature.module;
 
 import yatwinkle.ClientMain;
-import yatwinkle.client.helper.MinecraftLogger;
+import yatwinkle.client.helper.IMinecraftLogger;
 import yatwinkle.client.service.event.AtomicBus;
 import yatwinkle.client.service.event.Event;
 import yatwinkle.client.service.event.Listener;
 import yatwinkle.client.service.module.Category;
-import yatwinkle.client.service.setting.AbstractOption;
-import yatwinkle.client.service.setting.impl.*;
+import yatwinkle.client.service.option.AbstractOption;
+import yatwinkle.client.service.option.impl.*;
 
 import java.util.List;
 import java.util.Set;
@@ -16,7 +16,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public abstract class Module implements MinecraftLogger {
+public abstract class Module implements IMinecraftLogger {
 
     private final String id;
     private final String displayName;

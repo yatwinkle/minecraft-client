@@ -1,6 +1,7 @@
-package yatwinkle.client.service.setting.impl;
+package yatwinkle.client.service.option.impl;
 
-import yatwinkle.client.service.setting.AbstractOption;
+import com.typesafe.config.Config;
+import yatwinkle.client.service.option.AbstractOption;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -21,16 +22,6 @@ public class EnumOption<T extends Enum<T>> extends AbstractOption<T> {
         }
     }
 
-    @Override
-    public T get() { return value; }
-
-    @Override
-    protected void setValueInternal(T newValue) {
-        if (this.value == newValue) return;
-        this.value = newValue;
-        notifyListeners(newValue);
-    }
-
     public void next() {
         int nextIndex = (value.ordinal() + 1) % values.length;
         setValueInternal(values[nextIndex]);
@@ -47,5 +38,30 @@ public class EnumOption<T extends Enum<T>> extends AbstractOption<T> {
 
     public List<T> getModes() {
         return unmodifiableModes;
+    }
+
+    @Override
+    public T get() { return value; }
+
+    @Override
+    protected void setValueInternal(T newValue) {
+        if (this.value == newValue) return;
+        this.value = newValue;
+        notifyListeners(newValue);
+    }
+
+    @Override
+    public Object toConfigValue() {
+        return value.name();
+    }
+
+    @Override
+    public void fromConfig(Config config, String key) {
+        if (config.hasPath(key)) {
+            try {
+                String enumName = config.getString(key);
+                this.value = Enum.valueOf(value.getDeclaringClass(), enumName);
+            } catch (IllegalArgumentException ignored) {}
+        }
     }
 }

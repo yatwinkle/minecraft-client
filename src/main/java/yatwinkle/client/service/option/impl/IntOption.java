@@ -1,6 +1,7 @@
-package yatwinkle.client.service.setting.impl;
+package yatwinkle.client.service.option.impl;
 
-import yatwinkle.client.service.setting.AbstractOption;
+import com.typesafe.config.Config;
+import yatwinkle.client.service.option.AbstractOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
@@ -17,6 +18,18 @@ public class IntOption extends AbstractOption<Integer> implements IntSupplier {
         this.max = max;
         this.step = step;
         this.value = clamp(defaultValue);
+    }
+
+    public IntOption onIntChange(IntConsumer listener) {
+        intListeners.add(listener);
+        return this;
+    }
+
+    private int clamp(int val) {
+        if (step > 0) {
+            val = min + Math.round((float) (val - min) / step) * step;
+        }
+        return Math.min(max, Math.max(min, val));
     }
 
     @Override
@@ -45,15 +58,15 @@ public class IntOption extends AbstractOption<Integer> implements IntSupplier {
         notifyListeners(finalValue);
     }
 
-    public IntOption onIntChange(IntConsumer listener) {
-        intListeners.add(listener);
-        return this;
+    @Override
+    public Object toConfigValue() {
+        return value;
     }
 
-    private int clamp(int val) {
-        if (step > 0) {
-            val = min + Math.round((float) (val - min) / step) * step;
+    @Override
+    public void fromConfig(Config config, String key) {
+        if (config.hasPath(key)) {
+            this.value = Math.max(min, Math.min(max, config.getInt(key)));
         }
-        return Math.min(max, Math.max(min, val));
     }
 }
