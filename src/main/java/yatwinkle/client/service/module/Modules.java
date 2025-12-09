@@ -5,6 +5,7 @@ import com.typesafe.config.ConfigException;
 import yatwinkle.client.feature.event.client.EventKeyboardKey;
 import yatwinkle.client.feature.module.Module;
 import yatwinkle.client.feature.module.player.*;
+import yatwinkle.client.feature.module.render.ModuleMarker;
 import yatwinkle.client.service.event.EventBus;
 import yatwinkle.client.service.event.Listener;
 import yatwinkle.client.service.option.AbstractOption;
@@ -18,6 +19,7 @@ public class Modules {
 
     public Modules() {
         register(new ModuleAutoSprint());
+        register(new ModuleMarker());
     }
 
     public void init() {

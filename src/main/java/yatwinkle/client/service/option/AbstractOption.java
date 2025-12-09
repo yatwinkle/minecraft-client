@@ -39,7 +39,7 @@ public abstract class AbstractOption<T> implements Supplier<T> {
 
     public void onChange(Consumer<T> listener) {
         if (listeners == null) {
-            listeners = new ArrayList<>(1); // Обычно 1 слушателя достаточно
+            listeners = new ArrayList<>(1);
         }
         listeners.add(listener);
     }

@@ -7,7 +7,6 @@ import yatwinkle.client.feature.event.client.EventKeyboardKey;
 import yatwinkle.client.feature.event.hud.EventInGameHud;
 import yatwinkle.client.feature.hud.HudElement;
 import yatwinkle.client.feature.hud.element.IslandElement;
-import yatwinkle.client.feature.hud.element.WatermarkElement;
 import yatwinkle.client.helper.IMinecraft;
 import yatwinkle.client.helper.render.VirtualResolution;
 import yatwinkle.client.service.event.EventBus;
@@ -31,7 +30,6 @@ public class Hud implements IMinecraft {
     }
 
     private void registerElements() {
-        register(new WatermarkElement());
         register(new IslandElement());
     }
 
