@@ -97,7 +97,7 @@ public abstract class Module implements IMinecraftLogger {
     public void setState(boolean enabled) {
         if (state.compareAndSet(!enabled, enabled)) {
             applyState(enabled);
-            ClientMain.get().config().markDirty();
+            ClientMain.instance().configurable().markDirty();
         }
     }
 
@@ -109,7 +109,7 @@ public abstract class Module implements IMinecraftLogger {
         } while (!state.compareAndSet(prev, next));
 
         applyState(next);
-        ClientMain.get().config().markDirty();
+        ClientMain.instance().configurable().markDirty();
     }
 
     private void applyState(boolean enabled) {
@@ -135,7 +135,7 @@ public abstract class Module implements IMinecraftLogger {
                 keyChangeCallback.onKeyChange(this, oldKey, newKey);
             }
 
-            ClientMain.get().config().markDirty();
+            ClientMain.instance().configurable().markDirty();
         }
     }
 

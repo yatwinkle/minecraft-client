@@ -17,7 +17,7 @@ public class ChatInputSuggestorWrapper implements IMinecraft {
             int lastSpaceIndex = text.lastIndexOf(' ');
             int start = (lastSpaceIndex >= 0) ? lastSpaceIndex + 1 : Commands.PREFIX.length();
 
-            List<String> suggestions = ClientMain.get().commands().getSuggestions(text);
+            List<String> suggestions = ClientMain.instance().commands().getSuggestions(text);
 
             if (!suggestions.isEmpty()) {
                 SuggestionsBuilder builder = new SuggestionsBuilder(text, text.toLowerCase(), start);

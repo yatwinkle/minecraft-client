@@ -85,6 +85,10 @@ public class VirtualResolution implements IMinecraft {
     public static int getRealHeight() { return client.getWindow().getHeight(); }
     public static float getVirtualWidth() { return getRealWidth() / hudScale; }
     public static float getVirtualHeight() { return getRealHeight() / hudScale; }
+    public static float centerX(float width) {
+        if (client.getWindow() == null) return width;
+        return (getVirtualWidth() - width) / 2.0f;
+    }
 
     public static double getVirtualMouse(double coordinate) {
         if (client == null || client.getWindow() == null) return coordinate;

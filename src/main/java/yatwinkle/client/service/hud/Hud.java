@@ -53,7 +53,7 @@ public class Hud implements IMinecraft {
     }
 
     public void onKey(EventKeyboardKey keyboardKey) {
-        if (keyboardKey.key() == GLFW.GLFW_KEY_G) {
+        if (keyboardKey.key() == GLFW.GLFW_KEY_LEFT_ALT) {
             if (keyboardKey.action() == GLFW.GLFW_PRESS) {
                 if (client.currentScreen == null) {
                     client.setScreen(new HudEditorScreen());
@@ -72,22 +72,23 @@ public class Hud implements IMinecraft {
 
     public Object save() {
         Map<String, Object> hudMap = new LinkedHashMap<>();
-
         for (HudElement element : elements) {
+            if (!element.isDraggable()) continue;
+
             Map<String, Object> elementData = new LinkedHashMap<>();
             elementData.put("x", element.getX());
             elementData.put("y", element.getY());
             hudMap.put(element.getName(), elementData);
         }
-
         return hudMap;
     }
 
     public void load(Config config) {
         for (HudElement element : elements) {
+            if (!element.isDraggable()) continue;
+
             String name = element.getName();
             if (!config.hasPath(name)) continue;
-
             try {
                 Config elementConfig = config.getConfig(name);
 
@@ -104,6 +105,7 @@ public class Hud implements IMinecraft {
                         element.setY((float) y);
                     }
                 }
+
             } catch (ConfigException ignored) {}
         }
     }

@@ -4,6 +4,7 @@ import yatwinkle.client.feature.command.Command;
 import yatwinkle.client.feature.command.impl.PanicCommand;
 import yatwinkle.client.feature.command.impl.PrefixCommand;
 import yatwinkle.client.feature.command.impl.ToggleCommand;
+import yatwinkle.client.feature.command.impl.SpotCommand;
 import yatwinkle.client.feature.event.network.ChatEvent;
 import yatwinkle.client.helper.IMinecraftLogger;
 import yatwinkle.client.service.event.EventBus;
@@ -31,6 +32,7 @@ public final class Commands implements IMinecraftLogger {
         register(new ToggleCommand());
         register(new PanicCommand());
         register(new PrefixCommand());
+        register(new SpotCommand());
     }
 
     public void register(Command command) {
@@ -76,9 +78,9 @@ public final class Commands implements IMinecraftLogger {
 
         if (split.length <= 1) {
             String partialName = split[0].toLowerCase();
-            return commands.stream()
-                    .map(Command::getName)
-                    .filter(name -> name.toLowerCase().startsWith(partialName))
+            return commandMap.keySet().stream()
+                    .filter(name -> name.startsWith(partialName))
+                    .sorted()
                     .collect(Collectors.toList());
         }
 
@@ -91,9 +93,5 @@ public final class Commands implements IMinecraftLogger {
         }
 
         return Collections.emptyList();
-    }
-
-    public Collection<Command> getAllCommands() {
-        return Collections.unmodifiableList(commands);
     }
 }

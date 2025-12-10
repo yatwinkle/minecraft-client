@@ -5,6 +5,7 @@ import yatwinkle.client.service.command.Commands;
 import yatwinkle.client.service.config.Configurable;
 import yatwinkle.client.service.hud.Hud;
 import yatwinkle.client.service.module.Modules;
+import yatwinkle.client.service.spot.Spots;
 
 public class ClientMain implements ClientModInitializer {
 
@@ -14,6 +15,7 @@ public class ClientMain implements ClientModInitializer {
     private Hud hud;
     private Commands commands;
     private Configurable configurable;
+    private Spots spots;
 
     @Override
     public void onInitializeClient() {
@@ -22,17 +24,20 @@ public class ClientMain implements ClientModInitializer {
         this.modules = new Modules();
         this.hud = new Hud();
         this.commands = new Commands();
+        this.spots = new Spots();
         this.configurable = new Configurable(this.modules, this.hud);
 
         this.modules.init();
         this.hud.init();
         this.commands.init();
+        this.spots.init();
         this.configurable.init();
     }
 
-    public static ClientMain get() { return instance; }
+    public static ClientMain instance() { return instance; }
     public Modules modules() { return modules; }
     public Hud hud() { return hud; }
     public Commands commands() { return commands; }
-    public Configurable config() { return configurable; }
+    public Configurable configurable() { return configurable; }
+    public Spots spots() { return spots; }
 }

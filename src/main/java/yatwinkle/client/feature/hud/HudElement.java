@@ -10,6 +10,7 @@ public abstract class HudElement implements IMinecraftLogger {
     private float x, y, width, height;
     private boolean dragging;
     private float dragOffsetX, dragOffsetY;
+    private boolean draggable = true;
 
     public HudElement(String name, float x, float y, float width, float height) {
         this.name = name;
@@ -27,15 +28,21 @@ public abstract class HudElement implements IMinecraftLogger {
 
     public void renderDummy(DrawContext context) {
         if (shouldRender()) {
-            Builder.border(context.getMatrices(), x, y, width, height, 0, FColor.WHITE);
+            
+            if (draggable) {
+                Builder.border(context.getMatrices(), x, y, width, height, 0, FColor.WHITE);
+            }
+
             render(context);
         }
     }
 
+
+
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!shouldRender()) return false;
 
-        if (button == 0 && isHovered(mouseX, mouseY)) {
+        if (draggable && button == 0 && isHovered(mouseX, mouseY)) {
             dragging = true;
             dragOffsetX = (float) (mouseX - x);
             dragOffsetY = (float) (mouseY - y);
@@ -68,6 +75,8 @@ public abstract class HudElement implements IMinecraftLogger {
     public float getWidth() { return width; }
     public float getHeight() { return height; }
     public boolean isDragging() { return dragging; }
+    public boolean isDraggable() { return draggable; }
+    public void setDraggable(boolean draggable) { this.draggable = draggable; }
     public void setSize(float width, float height) {
         this.width = width;
         this.height = height;

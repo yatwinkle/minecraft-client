@@ -17,7 +17,7 @@ public class PanicCommand extends Command {
 
     @Override
     public void execute(String[] args) {
-        Collection<Module> modules = ClientMain.get().modules().getAll();
+        Collection<Module> modules = ClientMain.instance().modules().getAll();
         int count = 0;
 
         if (args.length == 0) {
@@ -57,7 +57,7 @@ public class PanicCommand extends Command {
     public List<String> suggest(String[] args) {
         if (args.length == 1) {
             String partial = args[0].toLowerCase();
-            return ClientMain.get().modules().getAll().stream()
+            return ClientMain.instance().modules().getAll().stream()
                     .map(m -> m.getCategory().toString())
                     .distinct()
                     .filter(cat -> cat.toLowerCase().startsWith(partial))

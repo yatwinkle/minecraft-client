@@ -22,7 +22,7 @@ public class ToggleCommand extends Command {
         }
 
         String moduleName = args[0];
-        Module module = ClientMain.get().modules().getAll().stream()
+        Module module = ClientMain.instance().modules().getAll().stream()
                 .filter(m -> m.getId().equalsIgnoreCase(moduleName) || m.getDisplayName().equalsIgnoreCase(moduleName))
                 .findFirst()
                 .orElse(null);
@@ -44,7 +44,7 @@ public class ToggleCommand extends Command {
     public List<String> suggest(String[] args) {
         if (args.length == 1) {
             String partial = args[0].toLowerCase();
-            return ClientMain.get().modules().getAll().stream()
+            return ClientMain.instance().modules().getAll().stream()
                     .map(Module::getId)
                     .filter(id -> id.toLowerCase().startsWith(partial))
                     .collect(Collectors.toList());
