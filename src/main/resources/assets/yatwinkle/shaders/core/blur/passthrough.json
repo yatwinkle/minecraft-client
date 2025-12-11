@@ -1,6 +1,6 @@
 {
-  "vertex": "yatwinkle:core/passthrough",
-  "fragment": "yatwinkle:core/passthrough",
+  "vertex": "yatwinkle:core/blur/passthrough",
+  "fragment": "yatwinkle:core/blur/passthrough",
   "samplers": [
     {
       "name": "uTexture"

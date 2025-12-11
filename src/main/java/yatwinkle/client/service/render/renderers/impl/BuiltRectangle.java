@@ -25,7 +25,7 @@ public record BuiltRectangle(
         float smoothness
     ) implements IRenderer {
 
-    private static final ShaderProgramKey RECTANGLE_SHADER_KEY = new ShaderProgramKey(ResourceProvider.getShaderIdentifier("rectangle"),
+    private static final ShaderProgramKey RECTANGLE_SHADER_KEY = new ShaderProgramKey(ResourceProvider.getShaderIdentifier("rectangle", "rectangle"),
         VertexFormats.POSITION_COLOR, Defines.EMPTY);
 
     @Override

@@ -11,13 +11,13 @@ import yatwinkle.client.service.render.providers.ResourceProvider;
 
 public class BlurRenderer implements IMinecraft {
     private static final ShaderProgramKey BLUR_UP = new ShaderProgramKey(
-            ResourceProvider.getShaderIdentifier("blur_up"),
+            ResourceProvider.getShaderIdentifier("blur", "blur_up"),
             VertexFormats.POSITION,
             Defines.EMPTY
     );
 
     private static final ShaderProgramKey BLUR_DOWN = new ShaderProgramKey(
-            ResourceProvider.getShaderIdentifier("blur_down"),
+            ResourceProvider.getShaderIdentifier("blur", "blur_down"),
             VertexFormats.POSITION,
             Defines.EMPTY
     );

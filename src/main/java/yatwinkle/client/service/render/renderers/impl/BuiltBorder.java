@@ -26,7 +26,7 @@ public record BuiltBorder(
         float internalSmoothness, float externalSmoothness
     ) implements IRenderer {
 
-    private static final ShaderProgramKey RECTANGLE_SHADER_KEY = new ShaderProgramKey(ResourceProvider.getShaderIdentifier("border"),
+    private static final ShaderProgramKey RECTANGLE_SHADER_KEY = new ShaderProgramKey(ResourceProvider.getShaderIdentifier("border", "border"),
         VertexFormats.POSITION_COLOR, Defines.EMPTY);
 
     @Override

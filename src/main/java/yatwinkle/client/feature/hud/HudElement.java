@@ -37,8 +37,6 @@ public abstract class HudElement implements IMinecraftLogger {
         }
     }
 
-
-
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!shouldRender()) return false;
 

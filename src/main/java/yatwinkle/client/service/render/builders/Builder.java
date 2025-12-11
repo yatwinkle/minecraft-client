@@ -3,11 +3,7 @@ package yatwinkle.client.service.render.builders;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Matrix4f;
 import yatwinkle.client.helper.render.FColor;
-import yatwinkle.client.service.render.builders.impl.DualKawaseBuilder;
-import yatwinkle.client.service.render.builders.impl.BorderBuilder;
-import yatwinkle.client.service.render.builders.impl.RectangleBuilder;
-import yatwinkle.client.service.render.builders.impl.TextureBuilder;
-import yatwinkle.client.service.render.builders.impl.TextBuilder;
+import yatwinkle.client.service.render.builders.impl.*;
 import yatwinkle.client.service.render.builders.states.QuadColorState;
 import yatwinkle.client.service.render.builders.states.QuadRadiusState;
 import yatwinkle.client.service.render.builders.states.SizeState;
@@ -19,6 +15,7 @@ public final class Builder {
     private static final TextureBuilder TEXTURE_BUILDER = new TextureBuilder();
     private static final TextBuilder TEXT_BUILDER = new TextBuilder();
     private static final DualKawaseBuilder DUAL_KAWASE_BUILDER = new DualKawaseBuilder();
+    private static final WaveBuilder WAVE_BUILDER = new WaveBuilder();
 
     public static void rect(MatrixStack matrices, float x, float y, float width, float height, float round, FColor color) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
@@ -70,6 +67,19 @@ public final class Builder {
                 .color(new QuadColorState(FColor.WHITE))
                 .radius(new QuadRadiusState(round))
                 .smoothness(1.0f)
+                .draw(matrix, x, y);
+    }
+
+    public static void wave(MatrixStack matrices, float x, float y, float width, float height, float round,
+                            float speed, float intensity, FColor color) {
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        WAVE_BUILDER
+                .size(new SizeState(width, height))
+                .color(new QuadColorState(color))
+                .radius(new QuadRadiusState(round))
+                .smoothness(1.0f)
+                .speed(speed)
+                .intensity(intensity)
                 .draw(matrix, x, y);
     }
 }

@@ -1,6 +1,6 @@
 {
-    "vertex": "yatwinkle:core/msdf_font",
-    "fragment": "yatwinkle:core/msdf_font",
+    "vertex": "yatwinkle:core/msdf/msdf_font",
+    "fragment": "yatwinkle:core/msdf/msdf_font",
     "samplers": [
         { "name": "Sampler0" }
     ],

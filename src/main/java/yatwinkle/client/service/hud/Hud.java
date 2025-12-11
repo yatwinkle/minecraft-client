@@ -7,6 +7,7 @@ import yatwinkle.client.feature.event.client.EventKeyboardKey;
 import yatwinkle.client.feature.event.hud.EventInGameHud;
 import yatwinkle.client.feature.hud.HudElement;
 import yatwinkle.client.feature.hud.element.IslandElement;
+import yatwinkle.client.feature.hud.element.TestElement;
 import yatwinkle.client.helper.IMinecraft;
 import yatwinkle.client.service.event.EventBus;
 import yatwinkle.client.service.event.Listener;
@@ -30,6 +31,7 @@ public class Hud implements IMinecraft {
 
     private void registerElements() {
         register(new IslandElement());
+        register(new TestElement());
     }
 
     public void register(HudElement element) {

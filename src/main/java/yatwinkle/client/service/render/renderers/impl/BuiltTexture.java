@@ -28,7 +28,7 @@ public record BuiltTexture(
         int textureId
     ) implements IRenderer {
 
-    private static final ShaderProgramKey TEXTURE_SHADER_KEY = new ShaderProgramKey(ResourceProvider.getShaderIdentifier("texture"),
+    private static final ShaderProgramKey TEXTURE_SHADER_KEY = new ShaderProgramKey(ResourceProvider.getShaderIdentifier("texture", "texture"),
         VertexFormats.POSITION_TEXTURE_COLOR, Defines.EMPTY);
     
     @Override

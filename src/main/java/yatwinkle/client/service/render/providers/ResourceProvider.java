@@ -18,8 +18,8 @@ public final class ResourceProvider implements IMinecraft {
 	private static final ResourceManager RESOURCE_MANAGER = client.getResourceManager();
 	private static final Gson GSON = new Gson();
 	
-	public static Identifier getShaderIdentifier(String name) {
-		return Identifier.of("yatwinkle", "core/" + name);
+	public static Identifier getShaderIdentifier(String pakage, String name) {
+		return Identifier.of("yatwinkle", "core/" + pakage + "/" + name);
 	}
 
 	public static JsonObject toJson(Identifier identifier) {

@@ -24,7 +24,7 @@ public record BuiltDualKawase(
         float smoothness
     ) implements IRenderer {
 
-    private static final ShaderProgramKey PASSTHROUGH = new ShaderProgramKey(ResourceProvider.getShaderIdentifier("passthrough"),
+    private static final ShaderProgramKey PASSTHROUGH = new ShaderProgramKey(ResourceProvider.getShaderIdentifier("blur", "passthrough"),
         VertexFormats.POSITION_COLOR, Defines.EMPTY);
     public static BlurRenderer blur = new BlurRenderer();
 

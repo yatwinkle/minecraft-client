@@ -29,7 +29,7 @@ public record BuiltText(
 		float outlineThickness
     ) implements IRenderer {
 
-	private static final ShaderProgramKey MSDF_FONT_SHADER_KEY = new ShaderProgramKey(ResourceProvider.getShaderIdentifier("msdf_font"), 
+	private static final ShaderProgramKey MSDF_FONT_SHADER_KEY = new ShaderProgramKey(ResourceProvider.getShaderIdentifier("msdf", "msdf_font"),
 		VertexFormats.POSITION_TEXTURE_COLOR, Defines.EMPTY);
 	
 	@Override

@@ -13,7 +13,8 @@
     "network.ClientPlayerEntityMixin",
     "network.ClientPlayNetworkHandlerMixin",
     "render.GameRendererMixin",
-    "screen.ChatInputSuggestorMixin"
+    "screen.ChatInputSuggestorMixin",
+    "screen.ChatScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

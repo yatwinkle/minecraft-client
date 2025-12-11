@@ -1,6 +1,6 @@
 {
-  "vertex": "yatwinkle:core/blur",
-  "fragment": "yatwinkle:core/blur_down",
+  "vertex": "yatwinkle:core/blur/blur",
+  "fragment": "yatwinkle:core/blur/blur_down",
   "samplers": [
     {
       "name": "uTexture"
