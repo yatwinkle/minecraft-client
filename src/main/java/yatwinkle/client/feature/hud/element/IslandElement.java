@@ -2,13 +2,12 @@ package yatwinkle.client.feature.hud.element;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.util.math.MatrixStack;
+import yatwinkle.ClientMain;
 import yatwinkle.client.feature.hud.HudElement;
 import yatwinkle.client.helper.animation.Animation;
 import yatwinkle.client.helper.animation.Easing;
-import yatwinkle.client.helper.render.FColor;
 import yatwinkle.client.helper.render.VirtualResolution;
-import yatwinkle.client.helper.player.AFKHelper;
-import yatwinkle.client.service.render.builders.Builder;
+import yatwinkle.client.service.island.Island;
 
 public class IslandElement extends HudElement {
 
@@ -21,9 +20,12 @@ public class IslandElement extends HudElement {
 
     @Override
     public void render(DrawContext context) {
-        animation.set(AFKHelper.isAFK() ? 1.0 : 0.0);
+        Island island = ClientMain.instance().island();
 
-        if (animation.get() == 0 && !AFKHelper.isAFK()) return;
+        boolean active = island.isActive();
+        animation.set(active ? 1.0 : 0.0);
+
+        if (animation.get() == 0 && !active) return;
 
         MatrixStack matrix = context.getMatrices();
         setX(VirtualResolution.centerX(getWidth()));
@@ -32,7 +34,6 @@ public class IslandElement extends HudElement {
 
         float tScale = (float) Math.max(0, Math.min(1, (anim - 0.2) / 0.8));
         float scaleProgress = (float) Easing.QUAD_OUT.apply(tScale);
-
         float tMove = (float) Math.max(0, Math.min(1, anim / 0.9));
         float moveProgress = (float) Easing.CUBIC_IN_OUT.apply(tMove);
 
@@ -48,12 +49,7 @@ public class IslandElement extends HudElement {
         matrix.scale(scale, scale, 1);
         matrix.translate(-centerX, -centerY, 0);
 
-        Builder.blur(matrix, getX(), getY(), getWidth(), getHeight(), 16);
-        Builder.rect(matrix, getX() + 2, getY() + 2, getWidth() - 4, getHeight() - 4, 15,
-                new FColor(0, 0, 0, 20));
-        Builder.wave(matrix, getX() + 2, getY() + 2, getWidth() - 4, getHeight() - 4, 15,
-                2, 6,
-                new FColor(235, 64, 52, 80));
+        island.render(matrix, getX(), getY(), getWidth(), getHeight());
 
         matrix.pop();
     }
