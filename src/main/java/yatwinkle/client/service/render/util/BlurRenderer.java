@@ -10,6 +10,8 @@ import yatwinkle.client.helper.IMinecraft;
 import yatwinkle.client.service.render.providers.ResourceProvider;
 
 public class BlurRenderer implements IMinecraft {
+    private static final int DEFAULT_STRENGTH_INDEX = 2;
+
     private static final ShaderProgramKey BLUR_UP = new ShaderProgramKey(
             ResourceProvider.getShaderIdentifier("blur", "blur_up"),
             VertexFormats.POSITION,
@@ -46,6 +48,7 @@ public class BlurRenderer implements IMinecraft {
     };
 
     private final Framebuffer[] fbos = new Framebuffer[6];
+    private Framebuffer sceneFbo;
     private boolean isInitialized;
 
     private void renderToFbo(Framebuffer targetFbo, int sourceTex, ShaderProgramKey shaderKey, float offset) {
@@ -84,15 +87,21 @@ public class BlurRenderer implements IMinecraft {
                     fbos[i] = new Framebuffer(1 / Math.pow(2, i));
                 }
             }
+            if (sceneFbo == null) {
+                sceneFbo = new Framebuffer(1.0);
+            }
 
             isInitialized = true;
         }
 
-        IntDoubleImmutablePair strength = strengths[10];
-        int iterations = strength.leftInt();
+        IntDoubleImmutablePair strength = strengths[Math.min(DEFAULT_STRENGTH_INDEX, strengths.length - 1)];
+        int maxIterations = fbos.length - 1;
+        int iterations = Math.min(strength.leftInt(), maxIterations);
         float offset = (float) strength.rightDouble();
 
-        renderToFbo(fbos[0], client.getFramebuffer().getColorAttachment(), BLUR_DOWN, offset);
+        renderToFbo(sceneFbo, client.getFramebuffer().getColorAttachment(), BLUR_DOWN, 0.0f);
+
+        renderToFbo(fbos[0], sceneFbo.texture, BLUR_DOWN, offset);
 
         for (int i = 0; i < iterations; i++) {
             renderToFbo(fbos[i + 1], fbos[i].texture, BLUR_DOWN, offset);
@@ -113,9 +122,25 @@ public class BlurRenderer implements IMinecraft {
                 fbos[i] = new Framebuffer(1 / Math.pow(2, i));
             }
         }
+        if (sceneFbo != null) {
+            sceneFbo.resize();
+        } else {
+            sceneFbo = new Framebuffer(1.0);
+        }
+    }
+
+    public int getSceneTexture() {
+        if (!isInitialized || sceneFbo == null) {
+            return client.getFramebuffer().getColorAttachment();
+        }
+        return sceneFbo.texture;
     }
 
     public int getBlurredTexture() {
+        if (!isInitialized || fbos[0] == null) {
+            return getSceneTexture();
+        }
+
         return fbos[0].texture;
     }
 }

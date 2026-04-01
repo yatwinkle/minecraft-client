@@ -18,14 +18,6 @@ public class KeyOption extends AbstractOption<Integer> {
         }
     }
 
-    public boolean matches(int key) {
-        return value != 0 && value == key;
-    }
-
-    public boolean matchesMouse(int button) {
-        return value != 0 && value == -(button + 100);
-    }
-
     @Override
     public Object toConfigValue() {
         return value;

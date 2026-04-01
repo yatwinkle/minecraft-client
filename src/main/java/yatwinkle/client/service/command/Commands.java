@@ -1,10 +1,7 @@
 package yatwinkle.client.service.command;
 
 import yatwinkle.client.feature.command.Command;
-import yatwinkle.client.feature.command.impl.PanicCommand;
-import yatwinkle.client.feature.command.impl.PrefixCommand;
-import yatwinkle.client.feature.command.impl.ToggleCommand;
-import yatwinkle.client.feature.command.impl.SpotCommand;
+import yatwinkle.client.feature.command.impl.*;
 import yatwinkle.client.feature.event.network.ChatEvent;
 import yatwinkle.client.helper.IMinecraftLogger;
 import yatwinkle.client.service.event.EventBus;
@@ -33,6 +30,7 @@ public final class Commands implements IMinecraftLogger {
         register(new PanicCommand());
         register(new PrefixCommand());
         register(new SpotCommand());
+        register(new CheckCommand());
     }
 
     public void register(Command command) {

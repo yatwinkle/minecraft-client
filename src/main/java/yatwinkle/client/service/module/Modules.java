@@ -2,7 +2,7 @@ package yatwinkle.client.service.module;
 
 import com.typesafe.config.Config;
 import com.typesafe.config.ConfigException;
-import yatwinkle.client.feature.event.client.EventKeyboardKey;
+import yatwinkle.client.feature.event.client.EventKey;
 import yatwinkle.client.feature.module.Module;
 import yatwinkle.client.feature.module.misc.ModuleAuthMask;
 import yatwinkle.client.feature.module.player.*;
@@ -23,7 +23,7 @@ public class Modules {
     }
 
     public void init() {
-        EventBus.BUS.subscribe(new Listener<>(EventKeyboardKey.class, event -> {
+        EventBus.BUS.subscribe(new Listener<>(EventKey.class, event -> {
             if (event.action() != 1 || event.key() == 0) return;
 
             List<Module> modules = modulesByKey.get(event.key());

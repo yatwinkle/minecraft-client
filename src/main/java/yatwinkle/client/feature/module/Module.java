@@ -83,6 +83,10 @@ public abstract class Module implements IMinecraftLogger {
         return register(new EnumOption<>(id, name, description, defaultValue));
     }
 
+    protected KeyOption key(String id, String name, String description, int defaultKey) {
+        return register(new KeyOption(id, name, description, defaultKey));
+    }
+
     @SafeVarargs
     protected final <T extends Enum<T>> MultiEnumOption<T> multi(String id, String name, String description, T... defaultValues) {
         return register(new MultiEnumOption<>(id, name, description, defaultValues));

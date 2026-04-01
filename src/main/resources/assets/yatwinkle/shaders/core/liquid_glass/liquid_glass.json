@@ -1,0 +1,171 @@
+{
+  "vertex": "yatwinkle:core/liquid_glass/liquid_glass",
+  "fragment": "yatwinkle:core/liquid_glass/liquid_glass",
+  "samplers": [
+    {
+      "name": "uTexture"
+    }
+  ],
+  "uniforms": [
+    {
+      "name": "ModelViewMat",
+      "type": "matrix4x4",
+      "count": 16,
+      "values": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ProjMat",
+      "type": "matrix4x4",
+      "count": 16,
+      "values": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "uSize",
+      "type": "float",
+      "count": 2,
+      "values": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "uResolution",
+      "type": "float",
+      "count": 2,
+      "values": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "uRadius",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
+      ]
+    },
+    {
+      "name": "uPowerFactor",
+      "type": "float",
+      "count": 1,
+      "values": [
+        3.0
+      ]
+    },
+    {
+      "name": "uA",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.7
+      ]
+    },
+    {
+      "name": "uB",
+      "type": "float",
+      "count": 1,
+      "values": [
+        2.3
+      ]
+    },
+    {
+      "name": "uC",
+      "type": "float",
+      "count": 1,
+      "values": [
+        5.2
+      ]
+    },
+    {
+      "name": "uD",
+      "type": "float",
+      "count": 1,
+      "values": [
+        6.9
+      ]
+    },
+    {
+      "name": "uFPower",
+      "type": "float",
+      "count": 1,
+      "values": [
+        1.0
+      ]
+    },
+    {
+      "name": "uNoise",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.06
+      ]
+    },
+    {
+      "name": "uGlowWeight",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.25
+      ]
+    },
+    {
+      "name": "uGlowBias",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
+      ]
+    },
+    {
+      "name": "uGlowEdge0",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.5
+      ]
+    },
+    {
+      "name": "uGlowEdge1",
+      "type": "float",
+      "count": 1,
+      "values": [
+        -0.5
+      ]
+    }
+  ]
+}

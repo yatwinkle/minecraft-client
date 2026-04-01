@@ -9,6 +9,7 @@
     "accessor.ClientPlayerEntityAccessor",
     "client.KeyboardMixin",
     "client.MinecraftClientMixin",
+    "client.MouseMixin",
     "hud.InGameHudMixin",
     "network.ClientPlayerEntityMixin",
     "network.ClientPlayNetworkHandlerMixin",

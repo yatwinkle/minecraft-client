@@ -3,10 +3,11 @@ package yatwinkle.client.service.hud;
 import com.typesafe.config.Config;
 import com.typesafe.config.ConfigException;
 import org.lwjgl.glfw.GLFW;
-import yatwinkle.client.feature.event.client.EventKeyboardKey;
+import yatwinkle.client.feature.event.client.EventKey;
 import yatwinkle.client.feature.event.hud.EventInGameHud;
 import yatwinkle.client.feature.hud.HudElement;
 import yatwinkle.client.feature.hud.element.IslandElement;
+import yatwinkle.client.feature.hud.element.LiquidGlassElement;
 import yatwinkle.client.feature.hud.element.TestElement;
 import yatwinkle.client.helper.IMinecraft;
 import yatwinkle.client.service.event.EventBus;
@@ -26,12 +27,13 @@ public class Hud implements IMinecraft {
 
     public void init() {
         EventBus.BUS.subscribe(new Listener<>(EventInGameHud.class, 4, this::onRender));
-        EventBus.BUS.subscribe(new Listener<>(EventKeyboardKey.class, this::onKey));
+        EventBus.BUS.subscribe(new Listener<>(EventKey.class, this::onKey));
     }
 
     private void registerElements() {
         register(new IslandElement());
         register(new TestElement());
+        register(new LiquidGlassElement());
     }
 
     public void register(HudElement element) {
@@ -54,7 +56,7 @@ public class Hud implements IMinecraft {
         }
     }
 
-    public void onKey(EventKeyboardKey keyboardKey) {
+    public void onKey(EventKey keyboardKey) {
         if (keyboardKey.key() == GLFW.GLFW_KEY_LEFT_ALT) {
             if (keyboardKey.action() == GLFW.GLFW_PRESS) {
                 if (client.currentScreen == null) {
